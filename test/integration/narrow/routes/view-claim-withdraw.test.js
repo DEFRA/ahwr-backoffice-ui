@@ -7,6 +7,7 @@ import { createServer } from "../../../../app/server.js";
 import { StatusCodes } from "http-status-codes";
 
 const { administrator, recommender, processor, authoriser, user } = permissions;
+
 const SUPER_ADMIN_USERNAME = "superadmin@test";
 
 jest.mock("../../../../app/config/index.js", () => {

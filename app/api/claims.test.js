@@ -8,6 +8,8 @@ import {
   updateClaimData,
   getClaimHistory,
   withdrawClaim,
+  getWithdrawalClaimByReference,
+  processWithdrawClaim,
 } from "./claims.js";
 import { metricsCounter } from "../lib/metrics.js";
 import { config } from "../config/index.js";
@@ -545,6 +547,120 @@ describe("Claims API", () => {
       await expect(async () => {
         await getClaimHistory("RESH-2222-2222", logger);
       }).rejects.toEqual(wreckResponse);
+    });
+  });
+
+  describe("GET getWithdrawalClaimByReference", () => {
+    test("returns payload if all fine", async () => {
+      const wreckResponse = {
+        payload: claims[0],
+        res: {
+          statusCode: 200,
+        },
+        json: true,
+      };
+
+      wreck.get = jest.fn().mockResolvedValueOnce(wreckResponse);
+
+      const response = await getWithdrawalClaimByReference("RESH-1111-1111");
+
+      expect(wreck.get).toHaveBeenCalledWith(
+        expect.stringMatching("/claims/withdraw-claim-view/RESH-1111-1111"),
+        {
+          json: true,
+          headers: { "x-api-key": apiKeys.backofficeUiApiKey },
+        },
+      );
+      expect(response).toEqual(wreckResponse.payload);
+    });
+
+    test("throws error on error response", async () => {
+      const wreckResponse = { payload: claims[0], res: { statusCode: 500 }, json: true };
+      const logger = { error: jest.fn() };
+
+      wreck.get = jest.fn().mockRejectedValueOnce(wreckResponse);
+
+      await expect(getWithdrawalClaimByReference("RESH-1111-1111", logger)).rejects.toEqual(
+        wreckResponse,
+      );
+      expect(logger.error).toHaveBeenCalledWith({
+        error: wreckResponse,
+        endpoint: expect.stringContaining("/claims/withdraw-claim-view/RESH-1111-1111"),
+      });
+    });
+  });
+
+  describe("POST processWithdrawal", () => {
+    const changeDecision = "APPROVED";
+
+    const logger = { error: jest.fn() };
+
+    describe("when the request succeeds", () => {
+      const wreckResponse = {
+        payload: claims[0],
+        res: { statusCode: 200 },
+        json: true,
+      };
+      let response;
+
+      beforeEach(async () => {
+        wreck.put = jest.fn().mockResolvedValueOnce(wreckResponse);
+        response = await processWithdrawClaim("123", "RESH-1111-1111", "Admin", changeDecision, logger);
+      });
+
+      test("posts the withdrawal to the backend", () => {
+        expect(wreck.put).toHaveBeenCalledWith(
+          `${applicationApiUri}/claims/process-withdrawal-claim`,
+          {
+            payload: { id: "123", reference: "RESH-1111-1111", user: "Admin", changeDecision },
+            json: true,
+            headers: { "x-api-key": apiKeys.backofficeUiApiKey },
+          },
+        );
+        expect(metricsCounter).toHaveBeenCalledWith("claim_withdraw");
+      });
+
+      test("returns the payload", () => {
+        expect(response).toEqual(wreckResponse.payload);
+      });
+    });
+
+    describe("when the request fails", () => {
+      const wreckResponse = { payload: claims[0], res: { statusCode: 500 }, json: true };
+
+      beforeEach(() => {
+        jest.clearAllMocks();
+        wreck.put = jest.fn().mockRejectedValueOnce(wreckResponse);
+      });
+
+      test("throws", async () => {
+        await expect(
+          processWithdrawClaim("123", "RESH-1111-1111", "Admin", changeDecision, logger),
+        ).rejects.toEqual(wreckResponse);
+      });
+
+      test("logs the error", async () => {
+        await processWithdrawClaim(
+          "123",
+          "RESH-1111-1111",
+          "Admin",
+          changeDecision,
+          logger,
+        ).catch(() => {});
+
+        expect(logger.error).toHaveBeenCalledWith({
+          error: wreckResponse,
+          endpoint: `${applicationApiUri}/claims/process-withdrawal-claim`,
+        });
+      });
+
+      test("does not count the metric", async () => {
+        await processWithdrawClaim("123", "RESH-1111-1111", "Admin", changeDecision, logger).catch(
+          () => {},
+        );
+
+        expect(metricsCounter).not.toHaveBeenCalled();
+      });
     });
   });
 });

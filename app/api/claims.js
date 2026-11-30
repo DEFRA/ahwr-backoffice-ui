@@ -145,3 +145,53 @@ export async function getClaimHistory(claimRef, logger) {
     throw error;
   }
 }
+
+export async function getWithdrawalClaimByReference(reference, logger) {
+  const endpoint = `${applicationApiUri}/claims/withdraw-claim-view/${reference}`;
+  try {
+    const { payload } = await wreck.get(endpoint, {
+      json: true,
+      headers: { "x-api-key": apiKeys.backofficeUiApiKey },
+    });
+    return payload;
+  } catch (error) {
+    logger.error({ error, endpoint });
+    throw error;
+  }
+}
+
+export async function getWithdrawalClaimById(id, logger) {
+  const endpoint = `${applicationApiUri}/claims/view-withdraw-claim/${id}`;
+  try {
+    const { payload } = await wreck.get(endpoint, {
+      json: true,
+      headers: { "x-api-key": apiKeys.backofficeUiApiKey },
+    });
+    return payload;
+  } catch (error) {
+    logger.error({ error, endpoint });
+    throw error;
+  }
+}
+
+export async function processWithdrawClaim(id, reference, user, changeDecision, logger) {
+  const endpoint = `${applicationApiUri}/claims/process-withdrawal-claim`;
+  const options = {
+    payload: {
+      id,
+      reference,
+      user,
+      changeDecision,
+    },
+    json: true,
+    headers: { "x-api-key": apiKeys.backofficeUiApiKey },
+  };
+  try {
+    const { payload } = await wreck.put(endpoint, options);
+    await metricsCounter("claim_withdraw");
+    return payload;
+  } catch (error) {
+    logger.error({ error, endpoint });
+    throw error;
+  }
+}

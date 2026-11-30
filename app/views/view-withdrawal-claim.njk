@@ -1,0 +1,81 @@
+{% extends './layouts/layout.njk' %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
+{% block pageTitle %}
+  Administration - Withdraw Claim view
+{% endblock %}
+{% block containerStart %}
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <div class="govuk-grid-row govuk-!-padding-top-3 govuk-!-padding-bottom-4">
+        <div class="govuk-grid-column-two-thirds">
+          <h1 class="govuk-heading-l">
+            Claim {{ withdrawalRequest.claimReference  }} withdrawn
+          </h1>
+        </div>
+      </div>
+      <dl class="govuk-summary-list">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Claim Number</dt>
+          <dd class="govuk-summary-list__value">{{ withdrawalRequest.claimReference }}</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Date of withdrawal</dt>
+          <dd class="govuk-summary-list__value">{{ withdrawalRequest.createdAt }}</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Reason for withdrawal</dt>
+          <dd class="govuk-summary-list__value">{{ withdrawalRequest.reasonForChange }}</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">How the issue was discovered</dt>
+          <dd class="govuk-summary-list__value">{{ withdrawalRequest.issueDiscovery }}</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Details on why this claim should be withdrawn</dt>
+          <dd class="govuk-summary-list__value">{{ withdrawalRequest.changeDetails }}</dd>
+        </div>
+      </dl>
+
+      {% if canApproveWithdrawal %}
+        <h1 class="govuk-heading-l govuk-!-margin-bottom-2">Approve or reject the change?</h1>
+        <form method="POST" autocomplete="off" novalidate="novalidate" action="/process-withdraw-request/{{ id }}" class="ahwr-update-form">
+         
+          <input type="hidden" name="crumb" value="{{ crumb }}" />
+
+          {{ govukRadios({
+            idPrefix: "changeDecision",
+            name: "changeDecision",
+            errorMessage: errorMessages.changeDecision,
+            hint: {
+              text: "Select whether you want to approve or reject the change"
+            },
+            items: [
+              {
+                value: "APPROVED",
+                text: "Approve"
+              },
+              {
+                value: "REJECTED",
+                text: "Reject"
+              }
+            ]
+          }) }}
+
+          {{ govukButton({
+            text: "Save and continue",
+            attributes: { id: "btnProcessWithdrawalRequest" },
+            preventDoubleClick: true
+          }) }}
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
