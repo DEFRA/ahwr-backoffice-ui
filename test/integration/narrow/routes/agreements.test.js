@@ -141,7 +141,7 @@ describe("Applications test", () => {
       test("has the full page heading", async () => {
         const res = await server.inject(options);
         const $ = cheerio.load(res.payload);
-        expect($("h1.govuk-heading-xl").text()).toEqual("Claims, Agreements and Flags");
+        expect($("h1.govuk-heading-xl").text()).toEqual("Claims, Agreements, Flags and Change log");
       });
 
       test("has the tab heading", async () => {
