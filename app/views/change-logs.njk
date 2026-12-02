@@ -35,15 +35,38 @@
                 </ul>
                 <div class="govuk-tabs__panel govuk-!-margin-bottom-6" id="claims">
                   <div class="govuk-grid-column-two-thirds govuk-!-margin-bottom-9">
-                    <h1 class="govuk-heading-l">Claims</h1>
-                    <div class="user-search-box">
-                      <label class="govuk-label govuk-label--s" for="searchText">Find a claim</label>
-                      <div id="claimSearch-hint" class="govuk-hint">Search by claim number or SBI.</div>
-                      <input type="hidden" name="crumb" value="{{ crumb }}"/>
-                      <input class="govuk-input" id="searchText" name="searchText" type="text" value="{{ searchText }}" spellcheck="false">
-                      <button class="search-button" data-module="govuk-button" name="submit" value="search">
-                        Search
-                      </button>
+                    <h1 class="govuk-heading-l">Change log</h1>
+
+                    <div class="side-by-side-nowrap-options">
+                        {{ govukSelect({
+                          id: "agreementType",
+                          name: "agreementType",
+                          label: {
+                            text: "Agreement type",
+                            classes: "govuk-label--s"
+                          },
+                          items: agreementTypeOptions
+                        }) }}
+
+                      {{ govukSelect({
+                        id: "changeType",
+                        name: "changeType",
+                        label: {
+                          text: "Type of change",
+                          classes: "govuk-label--s"
+                        },
+                        items: changeTypeOptions
+                      }) }}
+
+                      {{ govukSelect({
+                        id: "status",
+                        name: "status",
+                        label: {
+                          text: "Status",
+                          classes: "govuk-label--s"
+                        },
+                        items: changeStatusOptions
+                      }) }}
                     </div>
                   </div>
                   {% if error %}

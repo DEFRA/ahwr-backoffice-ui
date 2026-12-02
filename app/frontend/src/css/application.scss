@@ -166,6 +166,11 @@ $moj-assets-path: "~@ministryofjustice/frontend/moj/assets/";
   gap: 40px;
 }
 
+.side-by-side-nowrap-options {
+  display: flex;
+  gap: 40px;
+}
+
 .no-results-message {
   color: $govuk-secondary-text-colour;
 }

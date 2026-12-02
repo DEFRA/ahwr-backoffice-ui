@@ -7,6 +7,7 @@ import { getPagination, getPagingData } from "../pagination.js";
 import { searchValidation } from "../lib/search-validation.js";
 import { getClaimTableHeader, getClaimTableRows } from "./models/claim-list.js";
 import { getAgreementTypeOptions } from "./utils/get-agreement-type-options.js";
+import { getChangeTypeOptions, getChangeStatusOptions } from "./utils/get-change-log-options.js";
 import { permissions } from "../auth/permissions.js";
 import { AGREEMENT_TYPE, CLAIM_TYPE, FLAG, SPECIES } from "../constants/index.js";
 import { StatusCodes } from "http-status-codes";
@@ -47,6 +48,8 @@ const getViewData = async (request) => {
 
   const header = getClaimTableHeader(sort);
   const agreementTypeOptions = getAgreementTypeOptions(agreementType);
+  const changeTypeOptions = getChangeTypeOptions("ALL");
+  const changeStatusOptions = getChangeStatusOptions("ALL");
   const claimTypeOptions = getClaimTypeOptions(claimType);
   const speciesOptions = getSpeciesOptions(species);
   const flagOptions = getClaimFlagOptions(flag);
@@ -65,6 +68,8 @@ const getViewData = async (request) => {
     error: "No claims found.",
     total: 0,
     agreementTypeOptions,
+    changeTypeOptions,
+    changeStatusOptions,
     claimTypeOptions,
     speciesOptions,
     flagOptions,
@@ -104,6 +109,8 @@ const getViewData = async (request) => {
     error: null,
     total,
     agreementTypeOptions,
+    changeTypeOptions,
+    changeStatusOptions,
     claimTypeOptions,
     speciesOptions,
     flagOptions,
