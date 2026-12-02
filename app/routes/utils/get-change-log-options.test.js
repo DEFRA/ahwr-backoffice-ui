@@ -9,7 +9,7 @@ describe("getChangeTypeOptions", () => {
       { value: CHANGE_TYPE.ALL, text: "All types of changes", selected: true },
       { value: CHANGE_TYPE.CLAIM_WITHDRAWN, text: "Claim withdrawn", selected: false },
       { value: CHANGE_TYPE.DATE_OF_VISIT_CHANGED, text: "Date of visit changed", selected: false },
-      { value: CHANGE_TYPE.URN_CHANGED, text: "URN changed", selected: false }
+      { value: CHANGE_TYPE.URN_CHANGED, text: "URN changed", selected: false },
     ]);
   });
 
@@ -32,7 +32,7 @@ describe("getChangeStatusOptions", () => {
       { value: CHANGE_STATUS.ALL, text: "All changes", selected: true },
       { value: CHANGE_STATUS.PENDING, text: "Pending changes", selected: false },
       { value: CHANGE_STATUS.APPROVED, text: "Approved changes", selected: false },
-      { value: CHANGE_STATUS.REJECTED, text: "Rejected changes", selected: false }
+      { value: CHANGE_STATUS.REJECTED, text: "Rejected changes", selected: false },
     ]);
   });
 
