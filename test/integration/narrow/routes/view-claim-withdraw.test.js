@@ -415,7 +415,6 @@ describe("Withdraw claim with authorization workflow: Claim page - withdrawal re
 
   test("should not show buttons [Recommend to pay], [Recommend to reject], [Withdraw claim]", async () => {
     const res = await injectViewClaim(server, withdrawerAuth);
-    const $ = cheerio.load(res.payload);
 
     expect(res.statusCode).toBe(StatusCodes.OK);
     expect(res.payload).toContain("Claim number:");
