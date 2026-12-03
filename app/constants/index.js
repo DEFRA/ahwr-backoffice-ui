@@ -32,3 +32,17 @@ export const SPECIES = Object.freeze({
   PIGS: "pigs",
   POULTRY: "poultry",
 });
+
+export const CHANGE_TYPE = Object.freeze({
+  ALL: "ALL",
+  CLAIM_WITHDRAWN: "CLAIM_WITHDRAWN",
+  DATE_OF_VISIT_CHANGED: "DATE_OF_VISIT_CHANGED",
+  URN_CHANGED: "URN_CHANGED",
+});
+
+export const CHANGE_STATUS = Object.freeze({
+  ALL: "ALL",
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+});

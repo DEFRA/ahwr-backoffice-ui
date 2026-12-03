@@ -5,6 +5,7 @@ import { agreementsRoutes } from "../routes/agreements.js";
 import { approveApplicationClaimRoute } from "../routes/approve-application-claim.js";
 import { assetsRoute } from "../routes/assets.js";
 import { authenticateRoute } from "../routes/authenticate.js";
+import { changeLogsRoutes } from "../routes/change-logs.js";
 import { claimsDataRoutes } from "../routes/claims-data.js";
 import { claimsRoutes } from "../routes/claims.js";
 import { devAuthRoute } from "../routes/dev-auth.js";
@@ -35,6 +36,7 @@ const routes = [
   approveApplicationClaimRoute,
   assetsRoute,
   authenticateRoute,
+  ...changeLogsRoutes,
   ...claimsDataRoutes,
   ...claimsRoutes,
   ...flagsRoutes,
