@@ -412,4 +412,14 @@ describe("Withdraw claim with authorization workflow: Claim page - withdrawal re
     expect($(BASE_TAG + " > span:nth-child(3).govuk-heading-s").text()).toMatch("");
     expect($(BASE_TAG + " > div:nth-child(4).govuk-tag").text()).toMatch("");
   });
+
+  test("should not show buttons [Recommend to pay], [Recommend to reject], [Withdraw claim]", async () => {
+    const res = await injectViewClaim(server, withdrawerAuth);
+
+    expect(res.statusCode).toBe(StatusCodes.OK);
+    expect(res.payload).toContain("Claim number:");
+    expect(res.payload).not.toContain("Recommend to pay");
+    expect(res.payload).not.toContain("Recommend to reject");
+    expect(res.payload).not.toContain("Withdraw claim");
+  });
 });
