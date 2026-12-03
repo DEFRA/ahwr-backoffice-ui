@@ -11,16 +11,13 @@ import { getChangeTypeOptions, getChangeStatusOptions } from "./utils/get-change
 import { permissions } from "../auth/permissions.js";
 import { AGREEMENT_TYPE, CLAIM_TYPE, FLAG, SPECIES } from "../constants/index.js";
 import { StatusCodes } from "http-status-codes";
-import { getClaimStatusOptions, SEARCH_STATUS } from "./utils/get-claim-status-options.js";
+import { SEARCH_STATUS } from "./utils/get-claim-status-options.js";
 import {
   extractDateRangeParts,
   buildDateFilter,
   resolveDateRange,
   emptyDateParts,
 } from "./utils/date-filter.js";
-import { getSpeciesOptions } from "./utils/get-species-options.js";
-import { getClaimTypeOptions } from "./utils/get-claim-type-options.js";
-import { getClaimFlagOptions } from "./utils/get-claim-flag-options.js";
 
 const { administrator, authoriser, processor, recommender, user } = permissions;
 const displayPageSize = config.get("displayPageSize");
