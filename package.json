@@ -124,7 +124,8 @@
     "@hapi/content": "6.0.3",
     "@hapi/joi": "npm:joi@17.13.9",
     "ffc-ahwr-common-library": {
-      "joi": "18.3.2"
+      "joi": "18.3.2",
+      "ws": "8.23.1"
     },
     "fast-xml-parser": "5.12.1"
   }
