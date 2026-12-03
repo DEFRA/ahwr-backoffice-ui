@@ -177,7 +177,7 @@
       {% if moveToInCheckAction %}
         {% include "./includes/move-to-in-check-action.njk" %}
       {% endif %}
-      {% if recommendAction %}
+      {% if recommendAction and not showWithdrawalRequested %}
         {% include "./includes/recommend-action.njk" %}
       {% endif %}
       {% if authoriseAction %}
