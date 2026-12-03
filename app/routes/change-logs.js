@@ -70,10 +70,6 @@ const getViewData = async (request) => {
     agreementTypeOptions,
     changeTypeOptions,
     changeStatusOptions,
-    claimTypeOptions,
-    speciesOptions,
-    flagOptions,
-    statusOptions,
     claimDateFrom: dateFromFilter.items,
     claimDateTo: dateToFilter.items,
   });
@@ -111,10 +107,6 @@ const getViewData = async (request) => {
     agreementTypeOptions,
     changeTypeOptions,
     changeStatusOptions,
-    claimTypeOptions,
-    speciesOptions,
-    flagOptions,
-    statusOptions,
     claimDateFrom: dateFromFilter.items,
     claimDateTo: dateToFilter.items,
   };
