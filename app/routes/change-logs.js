@@ -50,10 +50,6 @@ const getViewData = async (request) => {
   const agreementTypeOptions = getAgreementTypeOptions(agreementType);
   const changeTypeOptions = getChangeTypeOptions("ALL");
   const changeStatusOptions = getChangeStatusOptions("ALL");
-  const claimTypeOptions = getClaimTypeOptions(claimType);
-  const speciesOptions = getSpeciesOptions(species);
-  const flagOptions = getClaimFlagOptions(flag);
-  const statusOptions = getClaimStatusOptions(status);
 
   const dateFromFilter = buildDateFilter(getClaimSearch(request, claimSearch.dateFrom));
   const dateToFilter = buildDateFilter(getClaimSearch(request, claimSearch.dateTo), {
