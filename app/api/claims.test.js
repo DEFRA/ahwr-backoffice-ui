@@ -605,7 +605,13 @@ describe("Claims API", () => {
 
       beforeEach(async () => {
         wreck.put = jest.fn().mockResolvedValueOnce(wreckResponse);
-        response = await processWithdrawClaim("123", "RESH-1111-1111", "Admin", changeDecision, logger);
+        response = await processWithdrawClaim(
+          "123",
+          "RESH-1111-1111",
+          "Admin",
+          changeDecision,
+          logger,
+        );
       });
 
       test("posts the withdrawal to the backend", () => {
@@ -640,13 +646,9 @@ describe("Claims API", () => {
       });
 
       test("logs the error", async () => {
-        await processWithdrawClaim(
-          "123",
-          "RESH-1111-1111",
-          "Admin",
-          changeDecision,
-          logger,
-        ).catch(() => {});
+        await processWithdrawClaim("123", "RESH-1111-1111", "Admin", changeDecision, logger).catch(
+          () => {},
+        );
 
         expect(logger.error).toHaveBeenCalledWith({
           error: wreckResponse,
