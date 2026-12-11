@@ -8,7 +8,7 @@ import {
   updateClaimData,
   getClaimHistory,
   withdrawClaim,
-  getWithdrawalClaimByReference,
+  getWithdrawalClaimById,
   processWithdrawClaim,
 } from "./claims.js";
 import { metricsCounter } from "../lib/metrics.js";
@@ -550,7 +550,7 @@ describe("Claims API", () => {
     });
   });
 
-  describe("GET getWithdrawalClaimByReference", () => {
+  describe("GET getWithdrawalClaimById", () => {
     test("returns payload if all fine", async () => {
       const wreckResponse = {
         payload: claims[0],
@@ -562,10 +562,10 @@ describe("Claims API", () => {
 
       wreck.get = jest.fn().mockResolvedValueOnce(wreckResponse);
 
-      const response = await getWithdrawalClaimByReference("RESH-1111-1111");
+      const response = await getWithdrawalClaimById("691df90a35d046309ef9fe45");
 
       expect(wreck.get).toHaveBeenCalledWith(
-        expect.stringMatching("/claims/withdraw-claim-view/RESH-1111-1111"),
+        `${applicationApiUri}/claims/view-withdraw-claim/691df90a35d046309ef9fe45`,
         {
           json: true,
           headers: { "x-api-key": apiKeys.backofficeUiApiKey },
@@ -580,12 +580,12 @@ describe("Claims API", () => {
 
       wreck.get = jest.fn().mockRejectedValueOnce(wreckResponse);
 
-      await expect(getWithdrawalClaimByReference("RESH-1111-1111", logger)).rejects.toEqual(
+      await expect(getWithdrawalClaimById("691df90a35d046309ef9fe45", logger)).rejects.toEqual(
         wreckResponse,
       );
       expect(logger.error).toHaveBeenCalledWith({
         error: wreckResponse,
-        endpoint: expect.stringContaining("/claims/withdraw-claim-view/RESH-1111-1111"),
+        endpoint: `${applicationApiUri}/claims/view-withdraw-claim/691df90a35d046309ef9fe45`,
       });
     });
   });

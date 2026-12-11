@@ -146,20 +146,6 @@ export async function getClaimHistory(claimRef, logger) {
   }
 }
 
-export async function getWithdrawalClaimByReference(reference, logger) {
-  const endpoint = `${applicationApiUri}/claims/withdraw-claim-view/${reference}`;
-  try {
-    const { payload } = await wreck.get(endpoint, {
-      json: true,
-      headers: { "x-api-key": apiKeys.backofficeUiApiKey },
-    });
-    return payload;
-  } catch (error) {
-    logger.error({ error, endpoint });
-    throw error;
-  }
-}
-
 export async function getWithdrawalClaimById(id, logger) {
   const endpoint = `${applicationApiUri}/claims/view-withdraw-claim/${id}`;
   try {
