@@ -33,7 +33,7 @@ export const SPECIES = Object.freeze({
   POULTRY: "poultry",
 });
 
-export const CHANGE_TYPE = Object.freeze({
+export const CHANGELOG_TYPE = Object.freeze({
   ALL: {
     value: "ALL",
     text: "All types of changes",
@@ -52,7 +52,7 @@ export const CHANGE_TYPE = Object.freeze({
   },
 });
 
-export const CHANGE_STATUS = Object.freeze({
+export const CHANGELOG_STATUS = Object.freeze({
   ALL: {
     value: "ALL",
     text: "All changes",
