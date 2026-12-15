@@ -34,15 +34,39 @@ export const SPECIES = Object.freeze({
 });
 
 export const CHANGE_TYPE = Object.freeze({
-  ALL: "ALL",
-  CLAIM_WITHDRAWN: "CLAIM_WITHDRAWN",
-  DATE_OF_VISIT_CHANGED: "DATE_OF_VISIT_CHANGED",
-  URN_CHANGED: "URN_CHANGED",
+  ALL: {
+    value: "ALL",
+    text: "All types of changes",
+  },
+  CLAIM_WITHDRAWN: {
+    value: "CLAIM_WITHDRAWN",
+    text: "Claim withdrawn",
+  },
+  DATE_OF_VISIT_CHANGED: {
+    value: "DATE_OF_VISIT_CHANGED",
+    text: "Date of visit changed",
+  },
+  URN_CHANGED: {
+    value: "URN_CHANGED",
+    text: "URN changed",
+  },
 });
 
 export const CHANGE_STATUS = Object.freeze({
-  ALL: "ALL",
-  PENDING: "PENDING",
-  APPROVED: "APPROVED",
-  REJECTED: "REJECTED",
+  ALL: {
+    value: "ALL",
+    text: "All changes",
+  },
+  PENDING: {
+    value: "PENDING",
+    text: "Pending changes",
+  },
+  APPROVED: {
+    value: "APPROVED",
+    text: "Approved changes",
+  },
+  REJECTED: {
+    value: "REJECTED",
+    text: "Rejected changes",
+  },
 });
