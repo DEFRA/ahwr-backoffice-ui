@@ -8,6 +8,8 @@ import {
   updateClaimData,
   getClaimHistory,
   withdrawClaim,
+  getWithdrawalClaimById,
+  processWithdrawClaim,
 } from "./claims.js";
 import { metricsCounter } from "../lib/metrics.js";
 import { config } from "../config/index.js";
@@ -545,6 +547,122 @@ describe("Claims API", () => {
       await expect(async () => {
         await getClaimHistory("RESH-2222-2222", logger);
       }).rejects.toEqual(wreckResponse);
+    });
+  });
+
+  describe("GET getWithdrawalClaimById", () => {
+    test("returns payload if all fine", async () => {
+      const wreckResponse = {
+        payload: claims[0],
+        res: {
+          statusCode: 200,
+        },
+        json: true,
+      };
+
+      wreck.get = jest.fn().mockResolvedValueOnce(wreckResponse);
+
+      const response = await getWithdrawalClaimById("691df90a35d046309ef9fe45");
+
+      expect(wreck.get).toHaveBeenCalledWith(
+        `${applicationApiUri}/claims/view-withdraw-claim/691df90a35d046309ef9fe45`,
+        {
+          json: true,
+          headers: { "x-api-key": apiKeys.backofficeUiApiKey },
+        },
+      );
+      expect(response).toEqual(wreckResponse.payload);
+    });
+
+    test("throws error on error response", async () => {
+      const wreckResponse = { payload: claims[0], res: { statusCode: 500 }, json: true };
+      const logger = { error: jest.fn() };
+
+      wreck.get = jest.fn().mockRejectedValueOnce(wreckResponse);
+
+      await expect(getWithdrawalClaimById("691df90a35d046309ef9fe45", logger)).rejects.toEqual(
+        wreckResponse,
+      );
+      expect(logger.error).toHaveBeenCalledWith({
+        error: wreckResponse,
+        endpoint: `${applicationApiUri}/claims/view-withdraw-claim/691df90a35d046309ef9fe45`,
+      });
+    });
+  });
+
+  describe("POST processWithdrawal", () => {
+    const changeDecision = "APPROVED";
+
+    const logger = { error: jest.fn() };
+
+    describe("when the request succeeds", () => {
+      const wreckResponse = {
+        payload: claims[0],
+        res: { statusCode: 200 },
+        json: true,
+      };
+      let response;
+
+      beforeEach(async () => {
+        wreck.put = jest.fn().mockResolvedValueOnce(wreckResponse);
+        response = await processWithdrawClaim(
+          "123",
+          "RESH-1111-1111",
+          "Admin",
+          changeDecision,
+          logger,
+        );
+      });
+
+      test("posts the withdrawal to the backend", () => {
+        expect(wreck.put).toHaveBeenCalledWith(
+          `${applicationApiUri}/claims/process-withdrawal-claim`,
+          {
+            payload: { id: "123", reference: "RESH-1111-1111", user: "Admin", changeDecision },
+            json: true,
+            headers: { "x-api-key": apiKeys.backofficeUiApiKey },
+          },
+        );
+        expect(metricsCounter).toHaveBeenCalledWith("claim_withdraw");
+      });
+
+      test("returns the payload", () => {
+        expect(response).toEqual(wreckResponse.payload);
+      });
+    });
+
+    describe("when the request fails", () => {
+      const wreckResponse = { payload: claims[0], res: { statusCode: 500 }, json: true };
+
+      beforeEach(() => {
+        jest.clearAllMocks();
+        wreck.put = jest.fn().mockRejectedValueOnce(wreckResponse);
+      });
+
+      test("throws", async () => {
+        await expect(
+          processWithdrawClaim("123", "RESH-1111-1111", "Admin", changeDecision, logger),
+        ).rejects.toEqual(wreckResponse);
+      });
+
+      test("logs the error", async () => {
+        await processWithdrawClaim("123", "RESH-1111-1111", "Admin", changeDecision, logger).catch(
+          () => {},
+        );
+
+        expect(logger.error).toHaveBeenCalledWith({
+          error: wreckResponse,
+          endpoint: `${applicationApiUri}/claims/process-withdrawal-claim`,
+        });
+      });
+
+      test("does not count the metric", async () => {
+        await processWithdrawClaim("123", "RESH-1111-1111", "Admin", changeDecision, logger).catch(
+          () => {},
+        );
+
+        expect(metricsCounter).not.toHaveBeenCalled();
+      });
     });
   });
 });
