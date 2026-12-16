@@ -21,4 +21,10 @@ export const sessionKeys = {
     dateTo: "dateTo",
     sort: "sort",
   },
+  changeLogSearch: {
+    agreementType: "agreementType",
+    changeType: "changeType",
+    status: "status",
+    sort: "sort",
+  },
 };
