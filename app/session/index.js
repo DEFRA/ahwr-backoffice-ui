@@ -2,6 +2,7 @@ const entries = {
   appSearch: "appSearch",
   claimSearch: "claimSearch",
   userDetails: "userDetails",
+  changeLogSearch: "changeLogSearch",
 };
 
 function set(request, entryKey, key, value) {
@@ -28,6 +29,14 @@ export function setClaimSearch(request, key, value) {
 
 export function getClaimSearch(request, key) {
   return get(request, entries.claimSearch, key);
+}
+
+export function setChangeLogSearch(request, key, value) {
+  set(request, entries.changeLogSearch, key, value);
+}
+
+export function getChangeLogSearch(request, key) {
+  return get(request, entries.changeLogSearch, key);
 }
 
 export function setUserDetails(request, key, value) {

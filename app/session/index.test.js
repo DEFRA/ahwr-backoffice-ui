@@ -7,11 +7,13 @@ describe("session", () => {
   const getFunctionsToTest = [
     { func: "getAppSearch", expectedSectionKey: "appSearch" },
     { func: "getClaimSearch", expectedSectionKey: "claimSearch" },
+    { func: "getChangeLogSearch", expectedSectionKey: "changeLogSearch" },
   ];
 
   const setFunctionsToTest = [
     { func: "setAppSearch", expectedSectionKey: "appSearch" },
     { func: "setClaimSearch", expectedSectionKey: "claimSearch" },
+    { func: "setChangeLogSearch", expectedSectionKey: "changeLogSearch" },
   ];
 
   const keysAndValuesToTest = [
