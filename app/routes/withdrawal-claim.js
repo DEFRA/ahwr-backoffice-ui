@@ -182,7 +182,7 @@ export const viewWithdrawalClaimGetRoute = {
         reference: withdrawalRequest.claimReference,
         canApproveWithdrawal,
         withdrawalRequest,
-        backLink: "/claims",
+        backLink: `/${request.query.returnPage}`,
       });
     },
   },
