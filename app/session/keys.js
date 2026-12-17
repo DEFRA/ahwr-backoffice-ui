@@ -24,7 +24,7 @@ export const sessionKeys = {
   changeLogSearch: {
     agreementType: "agreementType",
     changeType: "changeType",
-    status: "status",
+    changeStatus: "changeStatus",
     sort: "sort",
   },
 };
