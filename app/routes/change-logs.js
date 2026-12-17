@@ -22,7 +22,10 @@ const getViewData = async (request) => {
   const returnPage = viewTemplate;
   const { limit, offset } = getPagination(page);
 
-  const sort = getChangeLogSearch(request, changeLogSearch.sort) ?? {field: 'claim date', direction: 'DESC'};
+  const sort = getChangeLogSearch(request, changeLogSearch.sort) ?? {
+    field: "claim date",
+    direction: "DESC",
+  };
   const agreementType =
     getChangeLogSearch(request, changeLogSearch.agreementType) ?? AGREEMENT_TYPE.ALL;
   const changeType =
