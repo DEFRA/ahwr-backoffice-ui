@@ -1,6 +1,10 @@
 import { getStyleClassByStatus } from "../../constants/status.js";
 import { CHANGELOG_TYPE } from "../../constants/index.js";
-import { upperFirstLetter, formattedDateToUk } from "../../lib/display-helper.js";
+import {
+  upperFirstLetter,
+  formattedDateToUk,
+  formatTypeOfVisit,
+} from "../../lib/display-helper.js";
 import { config } from "../../config/index.js";
 
 const serviceUri = config.get("serviceUri");
@@ -46,41 +50,43 @@ export const getChangeLogTableHeader = (sortField, dataURLPrefix = "/") => {
 };
 
 export const getChangeLogTableRows = (changelogs, page, returnPage) =>
-  changelogs.map(({ _id, agreementReference, claimReference, typeOfChange, createdAt, status }) => {
-    const row = [
-      {
-        html: `<a class="govuk-!-margin-0 ${respText}" href="${serviceUri}/agreement/${agreementReference}/claims?page=${page}&returnPage=${returnPage}">${agreementReference}</a>`,
-        classes: respText,
-      },
-      {
-        html: `<div>
+  changelogs.map(
+    ({ _id, agreementReference, claimReference, claimType, typeOfChange, createdAt, status }) => {
+      const row = [
+        {
+          html: `<a class="govuk-!-margin-0 ${respText}" href="${serviceUri}/agreement/${agreementReference}/claims?page=${page}&returnPage=${returnPage}">${agreementReference}</a>`,
+          classes: respText,
+        },
+        {
+          html: `<div>
                 <a class="govuk-!-margin-0 ${respText}" href="${serviceUri}/view-claim/${claimReference}?page=${page}&returnPage=${returnPage}">${claimReference}</a>
-                <p class="govuk-!-margin-0 ${respText}">$-{formatTypeOfVisit(claim.type)}</p>
+                <p class="govuk-!-margin-0 ${respText}">${formatTypeOfVisit(claimType)}</p>
               </div>`,
-      },
-      {
-        text: Object.values(CHANGELOG_TYPE).find(({ value }) => value === typeOfChange).text,
-        classes: respText,
-      },
-      {
-        text: formattedDateToUk(createdAt),
-        format: "date",
-        attributes: {
-          "data-sort-value": createdAt,
         },
-        classes: `${respText} align-left`,
-      },
-      {
-        html: `<span class="app-long-tag"><span class="govuk-tag ${respText} ${getStyleClassByStatus(status)}">${upperFirstLetter(status.toLowerCase()).replaceAll("_", " ")}</span></span>`,
-        attributes: {
-          "data-sort-value": `${status}`,
+        {
+          text: Object.values(CHANGELOG_TYPE).find(({ value }) => value === typeOfChange).text,
+          classes: respText,
         },
-      },
-      {
-        html: `<a class="govuk-!-margin-0 ${respText}" href="${serviceUri}/view-withdraw-claim/${_id}?page=${page}&returnPage=${returnPage}">Details</a>`,
-        classes: respText,
-      },
-    ];
+        {
+          text: formattedDateToUk(createdAt),
+          format: "date",
+          attributes: {
+            "data-sort-value": createdAt,
+          },
+          classes: `${respText} align-left`,
+        },
+        {
+          html: `<span class="app-long-tag"><span class="govuk-tag ${respText} ${getStyleClassByStatus(status)}">${upperFirstLetter(status.toLowerCase()).replaceAll("_", " ")}</span></span>`,
+          attributes: {
+            "data-sort-value": `${status}`,
+          },
+        },
+        {
+          html: `<a class="govuk-!-margin-0 ${respText}" href="${serviceUri}/view-withdraw-claim/${_id}?page=${page}&returnPage=${returnPage}">Details</a>`,
+          classes: respText,
+        },
+      ];
 
-    return row;
-  });
+      return row;
+    },
+  );
