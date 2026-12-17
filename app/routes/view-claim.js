@@ -179,7 +179,7 @@ export const viewClaimRoute = {
       }),
       query: joi.object({
         page: joi.string().default(1).allow(null),
-        returnPage: joi.string().optional().allow("").valid("agreement", "claims"),
+        returnPage: joi.string().optional().allow("").valid("agreement", "claims", "change-logs"),
         errors: joi.any().strip(),
         moveToInCheck: joi.bool().default(false),
         recommendToPay: joi.bool().default(false),
