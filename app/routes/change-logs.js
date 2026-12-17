@@ -22,7 +22,7 @@ const getViewData = async (request) => {
   const returnPage = viewTemplate;
   const { limit, offset } = getPagination(page);
 
-  const sort = getChangeLogSearch(request, changeLogSearch.sort);
+  const sort = getChangeLogSearch(request, changeLogSearch.sort) ?? {field: 'claim date', direction: 'DESC'};
   const agreementType =
     getChangeLogSearch(request, changeLogSearch.agreementType) ?? AGREEMENT_TYPE.ALL;
   const changeType =
@@ -32,8 +32,8 @@ const getViewData = async (request) => {
 
   const header = getChangeLogTableHeader(sort);
   const agreementTypeOptions = getAgreementTypeOptions(agreementType);
-  const changeTypeOptions = getChangeTypeOptions("ALL");
-  const changeStatusOptions = getChangeStatusOptions("ALL");
+  const changeTypeOptions = getChangeTypeOptions(changeType);
+  const changeStatusOptions = getChangeStatusOptions(changeStatus);
 
   const emptyViewData = () => ({
     header,
@@ -163,8 +163,8 @@ export const changeLogsRoutes = [
       handler: async (request, h) => {
         try {
           const agreementType = request.payload?.agreementType ?? AGREEMENT_TYPE.ALL;
-          const changeType = request.payload?.typeOfChange ?? CHANGELOG_TYPE.ALL.value;
-          const changeStatus = request.payload?.status ?? CHANGELOG_STATUS.ALL.value;
+          const changeType = request.payload?.changeType ?? CHANGELOG_TYPE.ALL.value;
+          const changeStatus = request.payload?.changeStatus ?? CHANGELOG_STATUS.ALL.value;
 
           setChangeLogSearch(request, changeLogSearch.agreementType, agreementType);
           setChangeLogSearch(request, changeLogSearch.changeType, changeType);
