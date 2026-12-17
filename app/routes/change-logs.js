@@ -162,9 +162,9 @@ export const changeLogsRoutes = [
       },
       handler: async (request, h) => {
         try {
-          const agreementType = AGREEMENT_TYPE.ALL;
-          const changeType = CHANGELOG_TYPE.ALL.value;
-          const changeStatus = CHANGELOG_STATUS.ALL.value;
+          const agreementType = request.payload?.agreementType ?? AGREEMENT_TYPE.ALL;
+          const changeType = request.payload?.typeOfChange ?? CHANGELOG_TYPE.ALL.value;
+          const changeStatus = request.payload?.status ?? CHANGELOG_STATUS.ALL.value;
 
           setChangeLogSearch(request, changeLogSearch.agreementType, agreementType);
           setChangeLogSearch(request, changeLogSearch.changeType, changeType);

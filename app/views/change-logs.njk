@@ -72,8 +72,9 @@
                       {{ govukButton({
                         text: "Search",
                         name: "submit",
-                        value: "advancedSearch"
+                        value: "search"
                       }) }}
+                      <input type="hidden" name="crumb" value="{{ crumb }}"/>
                       <a class="govuk-link" href="/change-logs/clear">Clear all filters</a>
                   </div>
                 </div>
