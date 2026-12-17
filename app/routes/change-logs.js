@@ -39,7 +39,7 @@ const getViewData = async (request) => {
     header,
     rows: [],
     ...getPagingData(0, limit, request.query),
-    error: "No changes found.",
+    error: "No changes found based on selected filters.",
     total: 0,
     agreementTypeOptions,
     changeTypeOptions,
