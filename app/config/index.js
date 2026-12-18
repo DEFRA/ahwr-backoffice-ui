@@ -227,6 +227,11 @@ const config = convict({
     format: Boolean,
     default: process.env.WITHDRAWAL_REQUEST_ENABLED === "true",
   },
+  testResultChangeEnabled: {
+    doc: "AHWR-2300: shows a Change link on the test result of an in-check claim, so case officers and team leads can request a test result change.",
+    format: Boolean,
+    default: process.env.TEST_RESULT_CHANGE_ENABLED === "true",
+  },
   perfTestEnabled: {
     doc: "Enable performance-test auth bypass",
     format: Boolean,
