@@ -1,43 +1,55 @@
-import { changeLogsRoutes } from "./change-logs.js";
-import { getChangeLogSearch, setChangeLogSearch } from "../session/index.js";
-import { getChangeLogs } from "../api/change-logs.js";
-import { getPagination, getPagingData } from "../pagination.js";
-import { getChangeLogTableHeader, getChangeLogTableRows } from "./models/changelogs-list.js";
-import { getAgreementTypeOptions } from "./utils/get-agreement-type-options.js";
-import { getChangeTypeOptions, getChangeStatusOptions } from "./utils/get-change-log-options.js";
-import { AGREEMENT_TYPE, CHANGELOG_TYPE, CHANGELOG_STATUS } from "../constants/index.js";
+import { changeLogsRoutes } from "../../../../app/routes/change-logs.js";
+import { getChangeLogSearch, setChangeLogSearch } from "../../../../app/session/index.js";
+import { getChangeLogs } from "../../../../app/api/change-logs.js";
+import { getPagination, getPagingData } from "../../../../app/pagination.js";
+import {
+  getChangeLogTableHeader,
+  getChangeLogTableRows,
+} from "../../../../app/routes/models/changelogs-list.js";
+import { getAgreementTypeOptions } from "../../../../app/routes/utils/get-agreement-type-options.js";
+import {
+  getChangeTypeOptions,
+  getChangeStatusOptions,
+} from "../../../../app/routes/utils/get-change-log-options.js";
+import {
+  AGREEMENT_TYPE,
+  CHANGELOG_TYPE,
+  CHANGELOG_STATUS,
+} from "../../../../app/constants/index.js";
 import { StatusCodes } from "http-status-codes";
 
-jest.mock("../session/index.js", () => ({
+const MAIN_FOLDER = "../../../../";
+
+jest.mock(`${MAIN_FOLDER}app/session/index.js`, () => ({
   getChangeLogSearch: jest.fn(),
   setChangeLogSearch: jest.fn(),
 }));
 
-jest.mock("../api/change-logs.js", () => ({
+jest.mock(`${MAIN_FOLDER}app/api/change-logs.js`, () => ({
   getChangeLogs: jest.fn(),
 }));
 
-jest.mock("../pagination.js", () => ({
+jest.mock(`${MAIN_FOLDER}app/pagination.js`, () => ({
   getPagination: jest.fn(),
   getPagingData: jest.fn(),
 }));
 
-jest.mock("./models/changelogs-list.js", () => ({
+jest.mock(`${MAIN_FOLDER}app/routes/models/changelogs-list.js`, () => ({
   getChangeLogTableHeader: jest.fn(),
   getChangeLogTableRows: jest.fn(),
 }));
 
-jest.mock("./utils/get-agreement-type-options.js", () => ({
+jest.mock(`${MAIN_FOLDER}app/routes/utils/get-agreement-type-options.js`, () => ({
   getAgreementTypeOptions: jest.fn(),
 }));
 
-jest.mock("./utils/get-change-log-options.js", () => ({
+jest.mock(`${MAIN_FOLDER}app/routes/utils/get-change-log-options.js`, () => ({
   getChangeTypeOptions: jest.fn(),
   getChangeStatusOptions: jest.fn(),
 }));
 
-jest.mock("../config/index.js", () => ({
-  config: require("../../test/helpers/mock-config.js").asConvict({
+jest.mock(`${MAIN_FOLDER}app/config/index.js`, () => ({
+  config: require(`${MAIN_FOLDER}test/helpers/mock-config.js`).asConvict({
     displayPageSizeChangeLogs: 50,
   }),
 }));

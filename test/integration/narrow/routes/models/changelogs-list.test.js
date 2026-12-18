@@ -4,7 +4,7 @@ import {
 } from "../../../../../app/routes/models/changelogs-list.js";
 import { CHANGELOG_TYPE } from "../../../../../app/constants/index.js";
 
-jest.mock("../../config/index.js", () => ({
+jest.mock("../../../../../app/config/index.js", () => ({
   config: require("../../../../helpers/mock-config.js").asConvict({
     serviceUri: "test-uri",
   }),
