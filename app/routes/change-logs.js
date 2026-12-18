@@ -16,6 +16,38 @@ const displayPageSize = config.get("displayPageSizeChangeLogs");
 const { changeLogSearch } = sessionKeys;
 const viewTemplate = "change-logs";
 const currentPath = `/${viewTemplate}`;
+const readScopes = [administrator, authoriser, processor, recommender, user];
+const writeScopes = [administrator, processor, user, recommender, authoriser];
+const queryValidation = joi.object({
+  page: joi.number().greater(0).default(1),
+  limit: joi.number().greater(0).default(displayPageSize),
+});
+
+const setChangeLogFilters = (
+  request,
+  {
+    agreementType = AGREEMENT_TYPE.ALL,
+    changeType = CHANGELOG_TYPE.ALL.value,
+    changeStatus = CHANGELOG_STATUS.ALL.value,
+  } = {},
+) => {
+  setChangeLogSearch(request, changeLogSearch.agreementType, agreementType);
+  setChangeLogSearch(request, changeLogSearch.changeType, changeType);
+  setChangeLogSearch(request, changeLogSearch.changeStatus, changeStatus);
+};
+
+const renderChangeLogsView = async (request, h, errorHandler) => {
+  try {
+    const viewData = await getViewData(request);
+    return h.view(viewTemplate, viewData);
+  } catch (error) {
+    if (errorHandler) {
+      return errorHandler(error);
+    }
+    request.logger.error({ err: error });
+    throw error;
+  }
+};
 
 const getViewData = async (request) => {
   const { page } = request.query;
@@ -84,23 +116,12 @@ export const changeLogsRoutes = [
     path: currentPath,
     options: {
       auth: {
-        scope: [administrator, authoriser, processor, recommender, user],
+        scope: readScopes,
       },
       validate: {
-        query: joi.object({
-          page: joi.number().greater(0).default(1),
-          limit: joi.number().greater(0).default(displayPageSize),
-        }),
+        query: queryValidation,
       },
-      handler: async (request, h) => {
-        try {
-          const viewData = await getViewData(request);
-          return h.view("change-logs", viewData);
-        } catch (err) {
-          request.logger.error({ err });
-          throw err;
-        }
-      },
+      handler: renderChangeLogsView,
     },
   },
   {
@@ -108,7 +129,7 @@ export const changeLogsRoutes = [
     path: `${currentPath}/sort/{field}/{direction}`,
     options: {
       auth: {
-        scope: [administrator, processor, user, recommender, authoriser],
+        scope: writeScopes,
       },
       validate: {
         params: joi.object({
@@ -128,21 +149,15 @@ export const changeLogsRoutes = [
     path: `${currentPath}/clear`,
     options: {
       auth: {
-        scope: [administrator, authoriser, processor, recommender, user],
+        scope: readScopes,
       },
       validate: {
-        query: joi.object({
-          page: joi.number().greater(0).default(1),
-          limit: joi.number().greater(0).default(displayPageSize),
-        }),
+        query: queryValidation,
       },
       handler: async (request, h) => {
         try {
-          setChangeLogSearch(request, changeLogSearch.agreementType, AGREEMENT_TYPE.ALL);
-          setChangeLogSearch(request, changeLogSearch.changeType, CHANGELOG_TYPE.ALL.value);
-          setChangeLogSearch(request, changeLogSearch.changeStatus, CHANGELOG_STATUS.ALL.value);
-          const viewData = await getViewData(request);
-          return h.view(viewTemplate, viewData);
+          setChangeLogFilters(request);
+          return await renderChangeLogsView(request, h);
         } catch (err) {
           request.logger.error({ err });
           throw err;
@@ -155,26 +170,22 @@ export const changeLogsRoutes = [
     path: `${currentPath}`,
     options: {
       auth: {
-        scope: [administrator, processor, user, recommender, authoriser],
+        scope: writeScopes,
       },
       validate: {
-        query: joi.object({
-          page: joi.number().greater(0).default(1),
-          limit: joi.number().greater(0).default(displayPageSize),
-        }),
+        query: queryValidation,
       },
       handler: async (request, h) => {
         try {
-          const agreementType = request.payload?.agreementType ?? AGREEMENT_TYPE.ALL;
-          const changeType = request.payload?.changeType ?? CHANGELOG_TYPE.ALL.value;
-          const changeStatus = request.payload?.changeStatus ?? CHANGELOG_STATUS.ALL.value;
+          setChangeLogFilters(request, request.payload ?? {});
+          return await renderChangeLogsView(request, h, (error) => {
+            request.logger.error({ error });
 
-          setChangeLogSearch(request, changeLogSearch.agreementType, agreementType);
-          setChangeLogSearch(request, changeLogSearch.changeType, changeType);
-          setChangeLogSearch(request, changeLogSearch.changeStatus, changeStatus);
-
-          const viewData = await getViewData(request);
-          return h.view(viewTemplate, viewData);
+            return h
+              .view(viewTemplate, { ...request.payload, error })
+              .code(StatusCodes.BAD_REQUEST)
+              .takeover();
+          });
         } catch (error) {
           request.logger.error({ error });
 
