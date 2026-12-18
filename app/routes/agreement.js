@@ -18,9 +18,21 @@ import { getScheme, POULTRY_SCHEME } from "ffc-ahwr-common-library";
 const { administrator, authoriser, processor, recommender, user } = permissions;
 const pageUrl = "/agreement/{reference}/claims";
 const getBackLink = (page, claimReference, returnPage) => {
-  return returnPage === "view-claim"
-    ? `/view-claim/${claimReference}?page=${page}`
-    : `/agreements?page=${page}`;
+  let backPage;
+  switch (returnPage) {
+    case "change-logs":
+      backPage = `/change-logs?page=${page}`;
+      break;
+
+    case "view-claim":
+      backPage = `/view-claim/${claimReference}?page=${page}`;
+      break;
+
+    default:
+      backPage = `/agreements?page=${page}`;
+      break;
+  }
+  return backPage;
 };
 
 const buildAgreementSummaryDetails = (

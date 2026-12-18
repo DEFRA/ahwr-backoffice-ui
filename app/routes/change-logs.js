@@ -1,0 +1,200 @@
+import joi from "joi";
+import { getChangeLogSearch, setChangeLogSearch } from "../session/index.js";
+import { sessionKeys } from "../session/keys.js";
+import { config } from "../config/index.js";
+import { getChangeLogs } from "../api/change-logs.js";
+import { getPagination, getPagingData } from "../pagination.js";
+import { getChangeLogTableHeader, getChangeLogTableRows } from "./models/changelogs-list.js";
+import { getAgreementTypeOptions } from "./utils/get-agreement-type-options.js";
+import { getChangeTypeOptions, getChangeStatusOptions } from "./utils/get-change-log-options.js";
+import { permissions } from "../auth/permissions.js";
+import { AGREEMENT_TYPE, CHANGELOG_TYPE, CHANGELOG_STATUS } from "../constants/index.js";
+import { StatusCodes } from "http-status-codes";
+
+const { administrator, authoriser, processor, recommender, user } = permissions;
+const displayPageSize = config.get("displayPageSizeChangeLogs");
+const { changeLogSearch } = sessionKeys;
+const viewTemplate = "change-logs";
+const currentPath = `/${viewTemplate}`;
+const readScopes = [administrator, authoriser, processor, recommender, user];
+const writeScopes = [administrator, processor, user, recommender, authoriser];
+const queryValidation = joi.object({
+  page: joi.number().greater(0).default(1),
+  limit: joi.number().greater(0).default(displayPageSize),
+});
+
+const setChangeLogFilters = (
+  request,
+  {
+    agreementType = AGREEMENT_TYPE.ALL,
+    changeType = CHANGELOG_TYPE.ALL.value,
+    changeStatus = CHANGELOG_STATUS.ALL.value,
+  } = {},
+) => {
+  setChangeLogSearch(request, changeLogSearch.agreementType, agreementType);
+  setChangeLogSearch(request, changeLogSearch.changeType, changeType);
+  setChangeLogSearch(request, changeLogSearch.changeStatus, changeStatus);
+};
+
+const renderChangeLogsView = async (request, h, errorHandler) => {
+  try {
+    const viewData = await getViewData(request);
+    return h.view(viewTemplate, viewData);
+  } catch (error) {
+    if (errorHandler) {
+      return errorHandler(error);
+    }
+    request.logger.error({ err: error });
+    throw error;
+  }
+};
+
+const getViewData = async (request) => {
+  const { page } = request.query;
+  const returnPage = viewTemplate;
+  const { limit, offset } = getPagination(page, displayPageSize);
+
+  const sort = getChangeLogSearch(request, changeLogSearch.sort) ?? {
+    field: "claim date",
+    direction: "DESC",
+  };
+  const agreementType =
+    getChangeLogSearch(request, changeLogSearch.agreementType) ?? AGREEMENT_TYPE.ALL;
+  const changeType =
+    getChangeLogSearch(request, changeLogSearch.changeType) ?? CHANGELOG_TYPE.ALL.value;
+  const changeStatus =
+    getChangeLogSearch(request, changeLogSearch.changeStatus) ?? CHANGELOG_STATUS.ALL.value;
+
+  const header = getChangeLogTableHeader(sort);
+  const agreementTypeOptions = getAgreementTypeOptions(agreementType);
+  const changeTypeOptions = getChangeTypeOptions(changeType);
+  const changeStatusOptions = getChangeStatusOptions(changeStatus);
+
+  const emptyViewData = () => ({
+    header,
+    rows: [],
+    ...getPagingData(0, limit, request.query),
+    error: "No changes found based on selected filters.",
+    total: 0,
+    agreementTypeOptions,
+    changeTypeOptions,
+    changeStatusOptions,
+  });
+
+  const { changelogs, total } = await getChangeLogs(
+    { agreementType, changeType, changeStatus },
+    limit,
+    offset,
+    sort,
+    request.logger,
+  );
+
+  if (total === 0) {
+    return emptyViewData();
+  }
+
+  const rows = getChangeLogTableRows(changelogs, page, returnPage);
+  const { previous, next, pages } = getPagingData(total, limit, request.query);
+
+  return {
+    header,
+    rows,
+    previous,
+    next,
+    pages,
+    error: null,
+    total,
+    agreementTypeOptions,
+    changeTypeOptions,
+    changeStatusOptions,
+  };
+};
+
+export const changeLogsRoutes = [
+  {
+    method: "GET",
+    path: currentPath,
+    options: {
+      auth: {
+        scope: readScopes,
+      },
+      validate: {
+        query: queryValidation,
+      },
+      handler: renderChangeLogsView,
+    },
+  },
+  {
+    method: "GET",
+    path: `${currentPath}/sort/{field}/{direction}`,
+    options: {
+      auth: {
+        scope: writeScopes,
+      },
+      validate: {
+        params: joi.object({
+          field: joi.string(),
+          direction: joi.string(),
+        }),
+      },
+      handler: async (request) => {
+        request.params.direction = request.params.direction !== "descending" ? "DESC" : "ASC";
+        setChangeLogSearch(request, changeLogSearch.sort, request.params);
+        return 1; // NOSONAR
+      },
+    },
+  },
+  {
+    method: "GET",
+    path: `${currentPath}/clear`,
+    options: {
+      auth: {
+        scope: readScopes,
+      },
+      validate: {
+        query: queryValidation,
+      },
+      handler: async (request, h) => {
+        try {
+          setChangeLogFilters(request);
+          return await renderChangeLogsView(request, h);
+        } catch (err) {
+          request.logger.error({ err });
+          throw err;
+        }
+      },
+    },
+  },
+  {
+    method: "POST",
+    path: `${currentPath}`,
+    options: {
+      auth: {
+        scope: writeScopes,
+      },
+      validate: {
+        query: queryValidation,
+      },
+      handler: async (request, h) => {
+        try {
+          setChangeLogFilters(request, request.payload ?? {});
+          return await renderChangeLogsView(request, h, (error) => {
+            request.logger.error({ error });
+
+            return h
+              .view(viewTemplate, { ...request.payload, error })
+              .code(StatusCodes.BAD_REQUEST)
+              .takeover();
+          });
+        } catch (error) {
+          request.logger.error({ error });
+
+          return h
+            .view(viewTemplate, { ...request.payload, error })
+            .code(StatusCodes.BAD_REQUEST)
+            .takeover();
+        }
+      },
+    },
+  },
+];

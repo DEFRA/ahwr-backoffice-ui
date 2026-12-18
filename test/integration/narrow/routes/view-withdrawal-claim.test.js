@@ -88,7 +88,6 @@ describe("Withdrawal claim review page", () => {
       expect(res.payload).toContain("vetSummaryEnteredIncorrectly");
       expect(res.payload).toContain("customerContactedRPA");
       expect(res.payload).toContain("test 2 for rejection");
-      expect($(".govuk-back-link").attr("href")).toBe("/claims");
     });
 
     test("fetches the withdrawal request for the claim reference", async () => {

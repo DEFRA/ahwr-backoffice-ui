@@ -19,9 +19,21 @@ import { preparePoultryClaimDisplayRows } from "../lib/poultry-claim-rows.js";
 const { administrator, authoriser, processor, recommender, user } = permissions;
 
 const backLink = (applicationReference, returnPage, page) => {
-  return returnPage === "agreement"
-    ? `/agreement/${applicationReference}/claims`
-    : `/claims?page=${page}`;
+  let backPage;
+  switch (returnPage) {
+    case "change-logs":
+      backPage = `/change-logs?page=${page}`;
+      break;
+
+    case "agreement":
+      backPage = `/agreement/${applicationReference}/claims`;
+      break;
+
+    default:
+      backPage = `/claims?page=${page}`;
+      break;
+  }
+  return backPage;
 };
 
 const withdrawClaimLink = (reference, page, returnPage) => {
@@ -179,7 +191,7 @@ export const viewClaimRoute = {
       }),
       query: joi.object({
         page: joi.string().default(1).allow(null),
-        returnPage: joi.string().optional().allow("").valid("agreement", "claims"),
+        returnPage: joi.string().optional().allow("").valid("agreement", "claims", "change-logs"),
         errors: joi.any().strip(),
         moveToInCheck: joi.bool().default(false),
         recommendToPay: joi.bool().default(false),

@@ -180,6 +180,12 @@ const config = convict({
     default: 20,
     env: "DISPLAY_PAGE_SIZE",
   },
+  displayPageSizeChangeLogs: {
+    doc: "Number of items to display per page in change logs page",
+    format: Number,
+    default: 10,
+    env: "DISPLAY_PAGE_SIZE_CHANGE_LOGS",
+  },
   superAdmins: {
     doc: "Super admin usernames",
     format: Array,

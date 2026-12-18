@@ -22,6 +22,7 @@ services:
       AHWR_DOCUMENT_GENERATOR_URL: http://ahwr-document-generator-backend:3001/api
       AHWR_COMMS_PROXY_URL: http://ahwr-sfd-comms-proxy:3001/api
       DISPLAY_PAGE_SIZE: 20
+      DISPLAY_PAGE_SIZE_CHANGE_LOGS: 10
       SUPER_ADMINS: ${SUPER_ADMINS}
       BACKOFFICE_UI_API_KEY: ${BACKOFFICE_UI_API_KEY:-446dcdbe-e02c-4d16-a266-001bbbd5f089}
 
