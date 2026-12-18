@@ -12,7 +12,7 @@ import { AGREEMENT_TYPE, CHANGELOG_TYPE, CHANGELOG_STATUS } from "../constants/i
 import { StatusCodes } from "http-status-codes";
 
 const { administrator, authoriser, processor, recommender, user } = permissions;
-const displayPageSize = config.get("displayPageSize");
+const displayPageSize = config.get("displayPageSizeChangeLogs");
 const { changeLogSearch } = sessionKeys;
 const viewTemplate = "change-logs";
 const currentPath = `/${viewTemplate}`;
@@ -20,7 +20,7 @@ const currentPath = `/${viewTemplate}`;
 const getViewData = async (request) => {
   const { page } = request.query;
   const returnPage = viewTemplate;
-  const { limit, offset } = getPagination(page);
+  const { limit, offset } = getPagination(page, displayPageSize);
 
   const sort = getChangeLogSearch(request, changeLogSearch.sort) ?? {
     field: "claim date",
