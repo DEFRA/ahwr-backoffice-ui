@@ -66,6 +66,7 @@ describe("changeLogsRoutes", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    setChangeLogSearch.mockReset();
 
     h = {
       view: jest.fn(() => h),
@@ -238,6 +239,22 @@ describe("changeLogsRoutes", () => {
     expect(mockLogger.error).toHaveBeenCalledWith({ err: error });
   });
 
+  it("logs and rethrows an error when storing cleared filters fails", async () => {
+    const error = new Error("clear filter storage failed");
+    setChangeLogSearch.mockImplementation(() => {
+      throw error;
+    });
+    const request = {
+      query: { page: 1 },
+      logger: mockLogger,
+    };
+
+    await expect(getRoute("GET", "/change-logs/clear").options.handler(request, h)).rejects.toBe(
+      error,
+    );
+    expect(mockLogger.error).toHaveBeenCalledWith({ err: error });
+  });
+
   it("stores submitted filters and renders the view", async () => {
     getChangeLogs.mockResolvedValue({ changelogs: [], total: 0 });
     const request = {
@@ -292,6 +309,29 @@ describe("changeLogsRoutes", () => {
   it("renders a bad request response when POST view loading fails", async () => {
     const error = new Error("post failed");
     getChangeLogs.mockRejectedValue(error);
+    const request = {
+      query: { page: 1 },
+      payload: { agreementType: AGREEMENT_TYPE.PBR },
+      logger: mockLogger,
+    };
+
+    const result = await getRoute("POST", "/change-logs").options.handler(request, h);
+
+    expect(mockLogger.error).toHaveBeenCalledWith({ error });
+    expect(h.view).toHaveBeenCalledWith("change-logs", {
+      agreementType: AGREEMENT_TYPE.PBR,
+      error,
+    });
+    expect(h.code).toHaveBeenCalledWith(StatusCodes.BAD_REQUEST);
+    expect(h.takeover).toHaveBeenCalled();
+    expect(result).toBe("takeover-result");
+  });
+
+  it("renders a bad request response when storing POST filters fails", async () => {
+    const error = new Error("filter storage failed");
+    setChangeLogSearch.mockImplementation(() => {
+      throw error;
+    });
     const request = {
       query: { page: 1 },
       payload: { agreementType: AGREEMENT_TYPE.PBR },
