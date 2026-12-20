@@ -27,6 +27,7 @@ const buildRequest = ({ scope, query = {}, username = "" }) => ({
 
 const noPermissions = {
   withdrawAction: false,
+  changeTestResultAction: false,
   moveToInCheckAction: false,
   moveToInCheckForm: false,
   recommendAction: false,
@@ -794,5 +795,65 @@ describe("withdraw button", () => {
 
       expect(state.withdrawAction).toBe(false);
     });
+  });
+});
+
+describe("change test result link", () => {
+  const buildInCheckRequest = (scope) =>
+    buildRequest({
+      scope,
+      query: { recommendToPay: false, recommendToReject: false },
+      username: "someone@test",
+    });
+
+  beforeEach(() => {
+    config.set("testResultChangeEnabled", true);
+  });
+
+  afterEach(() => {
+    config.set("testResultChangeEnabled", false);
+  });
+
+  test.each([
+    ["recommender", recommender],
+    ["processor", processor],
+    ["user", user],
+    ["authoriser", authoriser],
+    ["administrator", administrator],
+  ])("changeTestResultAction: true for a %s when the claim is in check", (_label, scope) => {
+    const state = getClaimViewStates({
+      request: buildInCheckRequest(scope),
+      claimStatus: status.IN_CHECK,
+    });
+
+    expect(state.changeTestResultAction).toBe(true);
+  });
+
+  test.each([
+    status.ON_HOLD,
+    status.RECOMMENDED_TO_PAY,
+    status.RECOMMENDED_TO_REJECT,
+    status.READY_TO_PAY,
+    status.PAID,
+    status.REJECTED,
+    status.WITHDRAWN,
+  ])("changeTestResultAction: false when the claim status is %s", (claimStatus) => {
+    const state = getClaimViewStates({
+      request: buildInCheckRequest(recommender),
+      claimStatus,
+    });
+
+    expect(state.changeTestResultAction).toBe(false);
+  });
+
+  test("changeTestResultAction: false when the toggle is disabled", () => {
+    config.set("testResultChangeEnabled", false);
+
+    const state = getClaimViewStates({
+      request: buildInCheckRequest(recommender),
+      claimStatus: status.IN_CHECK,
+    });
+
+    expect(state.changeTestResultAction).toBe(false);
   });
 });

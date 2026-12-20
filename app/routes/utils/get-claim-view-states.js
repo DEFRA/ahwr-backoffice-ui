@@ -1,6 +1,7 @@
 import { STATUS } from "ffc-ahwr-common-library";
 import { mapAuth } from "../../auth/map-auth.js";
 import { canWithdrawClaim } from "./can-withdraw-claim.js";
+import { canChangeTestResult } from "./can-change-test-result.js";
 
 const getAdminAndRecommenderActions = ({
   isAdminOrRecommender,
@@ -171,7 +172,7 @@ export const DEFAULT_FORM_FLAGS = {
  * @param {boolean} [params.isFlagged=false] - whether the application is flagged; blocks withdrawal.
  * @param {boolean} [params.isWithdrawalRequested=false] - a withdrawal request is already pending; blocks a second one.
  * @returns {Object<string, boolean>} the view-state flags (e.g. `moveToInCheckAction`,
- *   `authoriseForm`, `withdrawAction`, `updateVetsNameForm`) consumed by the templates.
+ *   `authoriseForm`, `withdrawAction`, `changeTestResultAction`, `updateVetsNameForm`) consumed by the templates.
  */
 export const getClaimViewStates = ({
   request,
@@ -229,10 +230,21 @@ export const getClaimViewStates = ({
     isWithdrawalRequested,
   });
 
+  // Whether the Change link next to the test result is shown (toggle, role and In Check status)
+  const changeTestResultAction = canChangeTestResult({
+    isAdministrator,
+    isAuthoriser,
+    isRecommender,
+    isProcessor,
+    isUser,
+    status: claimStatus,
+  });
+
   return {
     ...adminActions,
     ...superAdminActions,
     withdrawAction,
+    changeTestResultAction,
   };
 };
 
