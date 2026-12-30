@@ -75,6 +75,65 @@ const superAdminAuth = buildAuth(administrator, "Super Admin", SUPER_ADMIN_USERN
 const injectViewClaim = (server, auth) =>
   server.inject({ method: "GET", url: "/view-claim/REPI-1111-6666", auth });
 
+describe("test result change link eligibility", () => {
+  let server;
+  const originalFlag = config.get("changeTestResultEnabled");
+
+  beforeAll(async () => {
+    server = await createServer();
+  });
+
+  beforeEach(() => {
+    config.set("changeTestResultEnabled", true);
+    getClaim.mockReturnValue(claim);
+    getClaims.mockReturnValue({ claims: [claim] });
+    getApplication.mockReturnValue(application);
+    getClaimHistory.mockResolvedValue({ historyRecords: [] });
+  });
+
+  afterEach(() => {
+    config.set("changeTestResultEnabled", originalFlag);
+    jest.clearAllMocks();
+  });
+
+  test.each([
+    ["administrator", administrator, true],
+    ["recommender", recommender, true],
+    ["processor", processor, true],
+    ["user", user, true],
+    ["authoriser", authoriser, false],
+  ])("applies the %s role", async (_label, scope, visible) => {
+    const response = await injectViewClaim(server, buildAuth(scope, "Some One", "someone@test"));
+    const $ = cheerio.load(response.payload);
+    const link = $('a[href*="updateTestResult=true"]');
+
+    expect(response.statusCode).toBe(StatusCodes.OK);
+    expect(link).toHaveLength(visible ? 1 : 0);
+  });
+
+  test.each([
+    ["a pending request", { ...claim, isTestResultChangeRequested: true }, application],
+    ["a claim not in check", { ...claim, status: "PAID" }, application],
+    ["a flagged application", claim, { ...application, flags: [{ id: "flag-1" }] }],
+    ["a redacted application", claim, { ...application, redacted: true }],
+  ])("hides the link for %s", async (_label, claimValue, applicationValue) => {
+    getClaim.mockReturnValue(claimValue);
+    getApplication.mockReturnValue(applicationValue);
+
+    const response = await injectViewClaim(server, withdrawerAuth);
+    expect(response.statusCode).toBe(StatusCodes.OK);
+    expect(cheerio.load(response.payload)('a[href*="updateTestResult=true"]')).toHaveLength(0);
+  });
+
+  test("hides the link when the feature is disabled", async () => {
+    config.set("changeTestResultEnabled", false);
+
+    const response = await injectViewClaim(server, superAdminAuth);
+    expect(response.statusCode).toBe(StatusCodes.OK);
+    expect(cheerio.load(response.payload)('a[href*="updateTestResult=true"]')).toHaveLength(0);
+  });
+});
+
 describe("Withdraw claim button", () => {
   let server;
 

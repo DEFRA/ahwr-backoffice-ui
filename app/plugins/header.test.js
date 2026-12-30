@@ -1,5 +1,6 @@
 import { createServer } from "../server.js";
 import { config } from "../config/index.js";
+import { headerPlugin } from "./header.js";
 
 let server;
 
@@ -40,5 +41,40 @@ describe("security headers", () => {
     });
 
     expect(headers["x-frame-options"]).toBeUndefined();
+  });
+
+  test("does not add headers to a 404 response with a header method", () => {
+    const pluginServer = { ext: jest.fn() };
+    headerPlugin.plugin.register(pluginServer, headerPlugin.options);
+    const handleResponse = pluginServer.ext.mock.calls[0][1];
+    const header = jest.fn();
+    const h = { continue: Symbol("continue") };
+
+    expect(handleResponse({ response: { statusCode: 404, header } }, h)).toBe(h.continue);
+    expect(header).not.toHaveBeenCalled();
+  });
+
+  test("accepts a URL string for server injection", async () => {
+    const response = await server.inject("http://localhost/accessibility");
+
+    expect(response.statusCode).toBe(200);
+  });
+
+  test("preserves an explicitly supplied Host header during injection", async () => {
+    server.route({
+      method: "GET",
+      path: "/test-injection-host",
+      options: { auth: false },
+      handler: (request) => request.headers.host,
+    });
+
+    const response = await server.inject({
+      method: "GET",
+      url: "/test-injection-host",
+      headers: { host: "example.test" },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.payload).toBe("example.test");
   });
 });
