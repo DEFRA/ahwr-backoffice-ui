@@ -14,22 +14,25 @@ export const errorPagesPlugin = {
           const originalError = response instanceof Error ? response : response.data?.error;
           const firstLineOfError = originalError?.stack.split("\n")[0] ?? message;
 
-          request.logger.error(
-            {
+          const logContext = {
               error: {
                 code: statusCode,
                 message,
                 stack_trace: originalError?.stack,
-                id: request.logger.mixins?.trace?.id,
+                id: request.logger?.mixins?.trace?.id,
               },
               event: {
                 type: "exception",
                 category: "error-on-page-render",
                 reason: message,
               },
-            },
-            firstLineOfError,
-          );
+            };
+
+          if (request.logger?.error) {
+            request.logger.error(logContext, firstLineOfError);
+          } else {
+            server.logger.error(logContext, firstLineOfError);
+          }
 
           if (statusCode === StatusCodes.NOT_FOUND) {
             // handled specifically by a route handler that renders a 404 page for unknown pages. This allows us to still track which user it is

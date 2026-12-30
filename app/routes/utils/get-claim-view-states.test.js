@@ -27,6 +27,7 @@ const buildRequest = ({ scope, query = {}, username = "" }) => ({
 
 const noPermissions = {
   withdrawAction: false,
+  updateTestResultAction: false,
   moveToInCheckAction: false,
   moveToInCheckForm: false,
   recommendAction: false,

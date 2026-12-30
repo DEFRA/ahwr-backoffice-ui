@@ -1,4 +1,5 @@
 import {
+  STATUS,
   claimType,
   PIG_GENETIC_SEQUENCING_VALUES,
   TYPE_OF_LIVESTOCK,
@@ -35,12 +36,13 @@ const getVaccinationStatusLabel = (vaccinationStatus) => {
   return "N/A";
 };
 
-export const getPigTestResultRows = (data, type) => {
+export const getPigTestResultRows = (data, type, testResultActions) => {
   if (type === claimType.review) {
     return [
       {
         key: { text: testResultText },
         value: { html: upperFirstLetter(data.testResults) },
+        actions: testResultActions,
       },
     ];
   }
@@ -49,7 +51,10 @@ export const getPigTestResultRows = (data, type) => {
   const testResult = data[`pigs${testResultType}TestResult`];
 
   const pigTestResultRows = [
-    buildKeyValueJson(testResultText, `${testResultType.toUpperCase()} ${testResult}`, true),
+    {
+      ...buildKeyValueJson(testResultText, `${testResultType.toUpperCase()} ${testResult}`, true),
+      actions: testResultActions,
+    },
   ];
 
   const geneticSequencing = data?.pigsGeneticSequencing;
@@ -73,6 +78,7 @@ export function prepareLivestockClaimDisplayRows(
   urlParameters,
   actions,
   showWithdrawalRequested,
+  showTestResultChangeLink,
 ) {
   const { isBeef, isDairy, isPigs, isSheep } = getLivestockTypes(data?.typeOfLivestock);
   const { isReview, isEndemicsFollowUp } = getReviewType(claimInformation.type);
@@ -81,7 +87,23 @@ export function prepareLivestockClaimDisplayRows(
   const typeOfLivestock = createTypeOfLivestockRow(data);
   const vetRows = getVetRows(data, actions, urlParameters);
 
-  const testRows = getTestRows(data, isEndemicsFollowUp, isBeef, isDairy, claimInformation.type);
+  const testResultActions = getAction(
+    actions.updateTestResultAction &&
+      showTestResultChangeLink &&
+      claimInformation.claimStatus === STATUS.IN_CHECK,
+    "updateTestResult",
+    "test results",
+    "update-test-result",
+    urlParameters,
+  );
+  const testRows = getTestRows(
+    data,
+    isEndemicsFollowUp,
+    isBeef,
+    isDairy,
+    claimInformation.type,
+    testResultActions,
+  );
 
   // There are more common rows than this, but the ordering matters and things get more complicated after these
   const { commonRows, commonCowRows } = createCommonRows(
@@ -193,7 +215,7 @@ function createDateOfSamplingRow(data) {
   );
 }
 
-function getTestRows(data, isEndemicsFollowUp, isBeef, isDairy, type) {
+function getTestRows(data, isEndemicsFollowUp, isBeef, isDairy, type, testResultActions) {
   const piHunt = buildKeyValueJson("PI hunt", upperFirstLetter(data?.piHunt), true);
   const laboratoryURN = buildKeyValueJson(
     isBeef || isDairy ? "URN or test certificate" : "URN",
@@ -247,12 +269,12 @@ function getTestRows(data, isEndemicsFollowUp, isBeef, isDairy, type) {
     upperFirstLetter(data?.piHuntAllAnimals),
     true,
   );
-  const pigFollowUpTestResultRows = getPigTestResultRows(data, type);
+  const pigFollowUpTestResultRows = getPigTestResultRows(data, type, testResultActions);
   return {
     reviewTestResults,
     piHuntRows: [piHunt, piHuntRecommendedRow, piHuntAllAnimalsRow],
     laboratoryURN,
-    testResults: createTestResultsRow(data),
+    testResults: createTestResultsRow(data, testResultActions),
     getBiosecurityRow: createBiosecurityRow(data, isEndemicsFollowUp),
     numberAnimalsTested,
     vetVisitsReviewTestResults,
@@ -260,7 +282,11 @@ function getTestRows(data, isEndemicsFollowUp, isBeef, isDairy, type) {
     numberOfSamplesTested,
     herdVaccinationStatus: createHerdVaccinationStatusRow(data),
     sheepEndemicsPackage,
-    getSheepDiseasesTestedRow: createSheepDiseasesTestedRow(data, isEndemicsFollowUp),
+    getSheepDiseasesTestedRow: createSheepDiseasesTestedRow(
+      data,
+      isEndemicsFollowUp,
+      testResultActions,
+    ),
     numberOfOralFluidSamples,
     numberOfBloodSamples,
     pigFollowUpTestResultRows,
@@ -275,8 +301,8 @@ function createHerdVaccinationStatusRow(data) {
   );
 }
 
-function createTestResultsRow(data) {
-  return returnClaimDetailIfExist(
+function createTestResultsRow(data, testResultActions) {
+  const row = returnClaimDetailIfExist(
     data?.testResults && typeof data?.testResults === "string",
     buildKeyValueJson(
       data?.reviewTestResults ? "Follow-up test result" : testResultText,
@@ -284,6 +310,8 @@ function createTestResultsRow(data) {
       true,
     ),
   );
+
+  return row && { ...row, actions: testResultActions };
 }
 
 function createCommonRows(
@@ -379,7 +407,7 @@ function createBiosecurityRow(data, isEndemicsFollowUp) {
     );
 }
 
-function createSheepDiseasesTestedRow(data, isEndemicsFollowUp) {
+function createSheepDiseasesTestedRow(data, isEndemicsFollowUp, testResultActions) {
   return () =>
     data?.typeOfLivestock === SHEEP &&
     isEndemicsFollowUp &&
@@ -397,7 +425,10 @@ function createSheepDiseasesTestedRow(data, isEndemicsFollowUp) {
                   .map((testResult) => `${testResult.diseaseType} (${testResult.result})</br>`)
                   .join(" ")
               : `${relevantSheepPackage.testTypes.find((test) => test.value === sheepTest.diseaseType)?.text} (${relevantDiseaseType.resultType.find((resultType) => resultType.value === sheepTest.result).text})`;
-          return buildKeyValueJson(key, value, true);
+          return {
+            ...buildKeyValueJson(key, value, true),
+            actions: index === 0 ? testResultActions : null,
+          };
         })
       : [];
 }

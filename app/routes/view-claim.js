@@ -65,6 +65,7 @@ const prepareClaimSummaryRows = (
   { page, returnPage },
   viewStates,
   showWithdrawalRequested,
+  showTestResultChangeLink,
 ) => {
   const { data, reference: claimReference, type, status: claimStatus, createdAt, herd } = claim;
   const rowPreparation =
@@ -79,8 +80,10 @@ const prepareClaimSummaryRows = (
       updateDateOfVisitAction: viewStates.updateDateOfVisitAction,
       updateVetsNameAction: viewStates.updateVetsNameAction,
       updateVetRCVSNumberAction: viewStates.updateVetRCVSNumberAction,
+      updateTestResultAction: viewStates.updateTestResultAction,
     },
     showWithdrawalRequested,
+    showTestResultChangeLink,
   );
 
   return rows.filter((row) => row?.value?.html);
@@ -111,6 +114,7 @@ export const buildViewClaim = async (
     applicationReference,
     status: claimStatus,
     isWithdrawalRequested,
+    isTestResultChangeRequested,
   } = claim;
 
   const application = await getApplication(applicationReference, request.logger);
@@ -132,6 +136,7 @@ export const buildViewClaim = async (
         formFlags,
         isFlagged,
         isWithdrawalRequested,
+        isTestResultChangeRequested,
       });
 
   const scheme = getScheme(applicationReference);
@@ -141,6 +146,9 @@ export const buildViewClaim = async (
     !!config.get("withdrawalRequestEnabled") &&
     claim.status === STATUS.IN_CHECK &&
     isWithdrawalRequested;
+
+  const showTestResultChangeLink =
+    !!config.get("changeTestResultEnabled") && claim.status === STATUS.IN_CHECK;
 
   return h.view("view-claim", {
     page,
@@ -160,6 +168,7 @@ export const buildViewClaim = async (
       { page, returnPage },
       viewStates,
       showWithdrawalRequested,
+      showTestResultChangeLink,
     ),
     status: {
       normalType: upperFirstLetter(claim.status.replaceAll("_", " ").toLowerCase()),
@@ -202,6 +211,7 @@ export const viewClaimRoute = {
         updateVetsName: joi.bool().default(false),
         updateDateOfVisit: joi.bool().default(false),
         updateVetRCVSNumber: joi.bool().default(false),
+        updateTestResult: joi.bool().default(false),
       }),
     },
     handler: async (request, h) => {

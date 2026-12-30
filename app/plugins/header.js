@@ -7,7 +7,7 @@ export const headerPlugin = {
       server.ext("onPreResponse", (request, h) => {
         const response = request.response;
 
-        if (response.header) {
+        if (response.header && response.statusCode !== 404) {
           options?.keys?.forEach((x) => {
             response.header(x.key, x.value);
           });
