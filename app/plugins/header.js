@@ -1,3 +1,4 @@
+import { StatusCodes } from "http-status-codes";
 import { config } from "../config/index.js";
 
 export const headerPlugin = {
@@ -7,7 +8,7 @@ export const headerPlugin = {
       server.ext("onPreResponse", (request, h) => {
         const response = request.response;
 
-        if (response.header && response.statusCode !== 404) {
+        if (response.header && response.statusCode !== StatusCodes.NOT_FOUND) {
           options?.keys?.forEach((x) => {
             response.header(x.key, x.value);
           });

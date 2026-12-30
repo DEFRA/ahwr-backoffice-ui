@@ -102,6 +102,21 @@ const loadClaimsBreakdown = async (scheme, applicationReference, logger) => {
   return scheme === POULTRY_SCHEME ? getSiteBreakdown(claims) : getHerdBreakdown(claims);
 };
 
+const formatClaimStatus = (status) => ({
+  normalType: upperFirstLetter(status.replaceAll("_", " ").toLowerCase()),
+  tagClass: getStyleClassByStatus(status.replaceAll("_", " ")),
+});
+
+const getClaimDisplayFlags = (claim) => ({
+  showWithdrawalRequested:
+    !!config.get("withdrawClaimEnabled") &&
+    !!config.get("withdrawalRequestEnabled") &&
+    claim.status === STATUS.IN_CHECK &&
+    claim.isWithdrawalRequested,
+  showTestResultChangeLink:
+    !!config.get("changeTestResultEnabled") && claim.status === STATUS.IN_CHECK,
+});
+
 export const buildViewClaim = async (
   request,
   h,
@@ -141,14 +156,7 @@ export const buildViewClaim = async (
 
   const scheme = getScheme(applicationReference);
 
-  const showWithdrawalRequested =
-    !!config.get("withdrawClaimEnabled") &&
-    !!config.get("withdrawalRequestEnabled") &&
-    claim.status === STATUS.IN_CHECK &&
-    isWithdrawalRequested;
-
-  const showTestResultChangeLink =
-    !!config.get("changeTestResultEnabled") && claim.status === STATUS.IN_CHECK;
+  const { showWithdrawalRequested, showTestResultChangeLink } = getClaimDisplayFlags(claim);
 
   return h.view("view-claim", {
     page,
@@ -170,19 +178,13 @@ export const buildViewClaim = async (
       showWithdrawalRequested,
       showTestResultChangeLink,
     ),
-    status: {
-      normalType: upperFirstLetter(claim.status.replaceAll("_", " ").toLowerCase()),
-      tagClass: getStyleClassByStatus(claim.status.replaceAll("_", " ")),
-    },
+    status: formatClaimStatus(claim.status),
     applicationSummaryDetails: buildClaimApplicationSummary(application, applicationReference),
     historyDetails: getHistoryDetails(historyRecords),
     statusOptions: getStatusUpdateOptions(claimStatus),
     errorMessages: getErrorMessagesByKey(errors),
     showWithdrawalRequested,
-    withdrawnStatus: {
-      normalType: upperFirstLetter("WITHDRAWN".replaceAll("_", " ").toLowerCase()),
-      tagClass: getStyleClassByStatus("WITHDRAWN".replaceAll("_", " ")),
-    },
+    withdrawnStatus: formatClaimStatus("WITHDRAWN"),
     errors,
     ...viewStates,
     ...(await loadClaimsBreakdown(scheme, applicationReference, request.logger)),

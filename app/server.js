@@ -49,18 +49,18 @@ export async function createServer(options) {
   await server.register(loggingContextPlugin);
 
   const inject = server.inject.bind(server);
-  server.inject = (options) => {
-    if (typeof options === "object") {
+  server.inject = (injectOptions) => {
+    if (typeof injectOptions === "object") {
       return inject({
-        ...options,
+        ...injectOptions,
         headers: {
           host: "localhost",
-          ...options.headers,
+          ...injectOptions.headers,
         },
       });
     }
 
-    return inject(options);
+    return inject(injectOptions);
   };
 
   return server;

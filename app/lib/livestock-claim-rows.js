@@ -215,8 +215,20 @@ function createDateOfSamplingRow(data) {
   );
 }
 
+function createPiHuntRows(data) {
+  return [
+    buildKeyValueJson("PI hunt", upperFirstLetter(data?.piHunt), true),
+    buildKeyValueJson("Vet recommended PI hunt", upperFirstLetter(data?.piHuntRecommended), true),
+    buildKeyValueJson(
+      "PI hunt done on all cattle in herd",
+      upperFirstLetter(data?.piHuntAllAnimals),
+      true,
+    ),
+  ];
+}
+
 function getTestRows(data, isEndemicsFollowUp, isBeef, isDairy, type, testResultActions) {
-  const piHunt = buildKeyValueJson("PI hunt", upperFirstLetter(data?.piHunt), true);
+  const piHuntRows = createPiHuntRows(data);
   const laboratoryURN = buildKeyValueJson(
     isBeef || isDairy ? "URN or test certificate" : "URN",
     data?.laboratoryURN,
@@ -259,20 +271,10 @@ function getTestRows(data, isEndemicsFollowUp, isBeef, isDairy, type, testResult
     upperFirstLetter(sheepPackages[data?.sheepEndemicsPackage]?.label),
     true,
   );
-  const piHuntRecommendedRow = buildKeyValueJson(
-    "Vet recommended PI hunt",
-    upperFirstLetter(data?.piHuntRecommended),
-    true,
-  );
-  const piHuntAllAnimalsRow = buildKeyValueJson(
-    "PI hunt done on all cattle in herd",
-    upperFirstLetter(data?.piHuntAllAnimals),
-    true,
-  );
   const pigFollowUpTestResultRows = getPigTestResultRows(data, type, testResultActions);
   return {
     reviewTestResults,
-    piHuntRows: [piHunt, piHuntRecommendedRow, piHuntAllAnimalsRow],
+    piHuntRows,
     laboratoryURN,
     testResults: createTestResultsRow(data, testResultActions),
     getBiosecurityRow: createBiosecurityRow(data, isEndemicsFollowUp),
