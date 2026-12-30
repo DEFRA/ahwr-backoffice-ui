@@ -1,5 +1,5 @@
 import { STATUS } from "ffc-ahwr-common-library";
-import { canRequestChange } from "./can-request-test-result-change.js";
+import { canRequestTestResultChange } from "./can-request-test-result-change.js";
 import { config } from "../../config/index.js";
 
 jest.mock("../../config", () => ({
@@ -10,12 +10,12 @@ jest.mock("../../config", () => ({
 
 const eligibleClaim = { status: STATUS.IN_CHECK, isFlagged: false };
 
-describe("canRequestChange", () => {
+describe("canRequestTestResultChange", () => {
   beforeEach(() => config.set("changeTestResultEnabled", true));
 
   test("allows a change request for an administrator", () => {
     expect(
-      canRequestChange({
+      canRequestTestResultChange({
         isAdministrator: true,
         ...eligibleClaim,
       }),
@@ -24,7 +24,7 @@ describe("canRequestChange", () => {
 
   test("allows a change request for a recommender", () => {
     expect(
-      canRequestChange({
+      canRequestTestResultChange({
         isRecommender: true,
         ...eligibleClaim,
       }),
@@ -33,7 +33,7 @@ describe("canRequestChange", () => {
 
   test("allows a change request for a processor", () => {
     expect(
-      canRequestChange({
+      canRequestTestResultChange({
         isProcessor: true,
         ...eligibleClaim,
       }),
@@ -42,7 +42,7 @@ describe("canRequestChange", () => {
 
   test("allows a change request for a user", () => {
     expect(
-      canRequestChange({
+      canRequestTestResultChange({
         isUser: true,
         ...eligibleClaim,
       }),
@@ -50,12 +50,12 @@ describe("canRequestChange", () => {
   });
 
   test("treats a claim as having no pending request when isTestResultChangeRequested is not passed", () => {
-    expect(canRequestChange({ isProcessor: true, ...eligibleClaim })).toBe(true);
+    expect(canRequestTestResultChange({ isProcessor: true, ...eligibleClaim })).toBe(true);
   });
 
   test("refuses a change request when a request is already pending", () => {
     expect(
-      canRequestChange({
+      canRequestTestResultChange({
         isProcessor: true,
         ...eligibleClaim,
         isTestResultChangeRequested: true,
@@ -64,12 +64,12 @@ describe("canRequestChange", () => {
   });
 
   test("refuses a change request when no change role is held", () => {
-    expect(canRequestChange(eligibleClaim)).toBe(false);
+    expect(canRequestTestResultChange(eligibleClaim)).toBe(false);
   });
 
   test("refuses a change request when the claim is not in check", () => {
     expect(
-      canRequestChange({
+      canRequestTestResultChange({
         isProcessor: true,
         status: STATUS.IN_CHECK + "-other",
         isFlagged: false,
@@ -79,7 +79,7 @@ describe("canRequestChange", () => {
 
   test("refuses a change request for a flagged claim", () => {
     expect(
-      canRequestChange({
+      canRequestTestResultChange({
         isProcessor: true,
         status: STATUS.IN_CHECK,
         isFlagged: true,
@@ -91,13 +91,13 @@ describe("canRequestChange", () => {
     config.set("changeTestResultEnabled", false);
 
     expect(
-      canRequestChange({
+      canRequestTestResultChange({
         isSuperAdmin: true,
         ...eligibleClaim,
       }),
     ).toBe(true);
     expect(
-      canRequestChange({
+      canRequestTestResultChange({
         isAdministrator: true,
         ...eligibleClaim,
       }),

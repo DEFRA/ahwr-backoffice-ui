@@ -33,5 +33,3 @@ export const canRequestTestResultChange = ({
     !isTestResultChangeRequested
   );
 };
-
-export const canRequestChange = canRequestTestResultChange;
