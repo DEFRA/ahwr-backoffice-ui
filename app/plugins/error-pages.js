@@ -15,18 +15,18 @@ export const errorPagesPlugin = {
           const firstLineOfError = originalError?.stack.split("\n")[0] ?? message;
 
           const logContext = {
-              error: {
-                code: statusCode,
-                message,
-                stack_trace: originalError?.stack,
-                id: request.logger?.mixins?.trace?.id,
-              },
-              event: {
-                type: "exception",
-                category: "error-on-page-render",
-                reason: message,
-              },
-            };
+            error: {
+              code: statusCode,
+              message,
+              stack_trace: originalError?.stack,
+              id: request.logger?.mixins?.trace?.id,
+            },
+            event: {
+              type: "exception",
+              category: "error-on-page-render",
+              reason: message,
+            },
+          };
 
           if (request.logger?.error) {
             request.logger.error(logContext, firstLineOfError);
