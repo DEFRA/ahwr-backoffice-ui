@@ -27,6 +27,7 @@ const buildRequest = ({ scope, query = {}, username = "" }) => ({
 
 const noPermissions = {
   withdrawAction: false,
+  updateTestResultAction: false,
   moveToInCheckAction: false,
   moveToInCheckForm: false,
   recommendAction: false,
@@ -621,6 +622,30 @@ describe("getClaimViewStates", () => {
         );
       });
     });
+  });
+});
+
+describe("test result change action", () => {
+  beforeEach(() => config.set("changeTestResultEnabled", true));
+  afterEach(() => config.set("changeTestResultEnabled", false));
+
+  test.each([
+    ["administrator", administrator, {}, true],
+    ["recommender", recommender, {}, true],
+    ["processor", processor, {}, true],
+    ["user", user, {}, true],
+    ["authoriser", authoriser, {}, false],
+    ["flagged claim", processor, { isFlagged: true }, false],
+    ["pending request", processor, { isTestResultChangeRequested: true }, false],
+    ["claim not in check", processor, { claimStatus: status.PAID }, false],
+  ])("returns %s eligibility", (_description, scope, overrides, expected) => {
+    const state = getClaimViewStates({
+      request: buildRequest({ scope }),
+      claimStatus: status.IN_CHECK,
+      ...overrides,
+    });
+
+    expect(state.updateTestResultAction).toBe(expected);
   });
 });
 

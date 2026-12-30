@@ -65,6 +65,7 @@ const prepareClaimSummaryRows = (
   { page, returnPage },
   viewStates,
   showWithdrawalRequested,
+  showTestResultChangeLink,
 ) => {
   const { data, reference: claimReference, type, status: claimStatus, createdAt, herd } = claim;
   const rowPreparation =
@@ -79,8 +80,10 @@ const prepareClaimSummaryRows = (
       updateDateOfVisitAction: viewStates.updateDateOfVisitAction,
       updateVetsNameAction: viewStates.updateVetsNameAction,
       updateVetRCVSNumberAction: viewStates.updateVetRCVSNumberAction,
+      updateTestResultAction: viewStates.updateTestResultAction,
     },
     showWithdrawalRequested,
+    showTestResultChangeLink,
   );
 
   return rows.filter((row) => row?.value?.html);
@@ -99,6 +102,21 @@ const loadClaimsBreakdown = async (scheme, applicationReference, logger) => {
   return scheme === POULTRY_SCHEME ? getSiteBreakdown(claims) : getHerdBreakdown(claims);
 };
 
+const formatClaimStatus = (status) => ({
+  normalType: upperFirstLetter(status.replaceAll("_", " ").toLowerCase()),
+  tagClass: getStyleClassByStatus(status.replaceAll("_", " ")),
+});
+
+const getClaimDisplayFlags = (claim) => ({
+  showWithdrawalRequested:
+    !!config.get("withdrawClaimEnabled") &&
+    !!config.get("withdrawalRequestEnabled") &&
+    claim.status === STATUS.IN_CHECK &&
+    claim.isWithdrawalRequested,
+  showTestResultChangeLink:
+    !!config.get("changeTestResultEnabled") && claim.status === STATUS.IN_CHECK,
+});
+
 export const buildViewClaim = async (
   request,
   h,
@@ -111,6 +129,7 @@ export const buildViewClaim = async (
     applicationReference,
     status: claimStatus,
     isWithdrawalRequested,
+    isTestResultChangeRequested,
   } = claim;
 
   const application = await getApplication(applicationReference, request.logger);
@@ -132,15 +151,12 @@ export const buildViewClaim = async (
         formFlags,
         isFlagged,
         isWithdrawalRequested,
+        isTestResultChangeRequested,
       });
 
   const scheme = getScheme(applicationReference);
 
-  const showWithdrawalRequested =
-    !!config.get("withdrawClaimEnabled") &&
-    !!config.get("withdrawalRequestEnabled") &&
-    claim.status === STATUS.IN_CHECK &&
-    isWithdrawalRequested;
+  const { showWithdrawalRequested, showTestResultChangeLink } = getClaimDisplayFlags(claim);
 
   return h.view("view-claim", {
     page,
@@ -160,20 +176,15 @@ export const buildViewClaim = async (
       { page, returnPage },
       viewStates,
       showWithdrawalRequested,
+      showTestResultChangeLink,
     ),
-    status: {
-      normalType: upperFirstLetter(claim.status.replaceAll("_", " ").toLowerCase()),
-      tagClass: getStyleClassByStatus(claim.status.replaceAll("_", " ")),
-    },
+    status: formatClaimStatus(claim.status),
     applicationSummaryDetails: buildClaimApplicationSummary(application, applicationReference),
     historyDetails: getHistoryDetails(historyRecords),
     statusOptions: getStatusUpdateOptions(claimStatus),
     errorMessages: getErrorMessagesByKey(errors),
     showWithdrawalRequested,
-    withdrawnStatus: {
-      normalType: upperFirstLetter("WITHDRAWN".replaceAll("_", " ").toLowerCase()),
-      tagClass: getStyleClassByStatus("WITHDRAWN".replaceAll("_", " ")),
-    },
+    withdrawnStatus: formatClaimStatus("WITHDRAWN"),
     errors,
     ...viewStates,
     ...(await loadClaimsBreakdown(scheme, applicationReference, request.logger)),
@@ -202,6 +213,7 @@ export const viewClaimRoute = {
         updateVetsName: joi.bool().default(false),
         updateDateOfVisit: joi.bool().default(false),
         updateVetRCVSNumber: joi.bool().default(false),
+        updateTestResult: joi.bool().default(false),
       }),
     },
     handler: async (request, h) => {

@@ -6,6 +6,7 @@ import { getApplication } from "../../../../app/api/applications.js";
 import { createServer } from "../../../../app/server.js";
 import { StatusCodes } from "http-status-codes";
 import { getClaimViewStates } from "../../../../app/routes/utils/get-claim-view-states.js";
+import { config } from "../../../../app/config/index.js";
 
 const { administrator } = permissions;
 
@@ -20,6 +21,7 @@ jest.mock("@hapi/wreck", () => ({
 
 describe("View claim test", () => {
   const url = "/view-claim";
+  const originalChangeTestResultEnabled = config.get("changeTestResultEnabled");
   const auth = {
     strategy: "session-auth",
     credentials: { scope: [administrator], account: { username: "test" } },
@@ -325,6 +327,7 @@ describe("View claim test", () => {
 
   afterEach(async () => {
     jest.clearAllMocks();
+    config.set("changeTestResultEnabled", originalChangeTestResultEnabled);
   });
 
   let server;
@@ -442,6 +445,36 @@ describe("View claim test", () => {
         expect($(".govuk-summary-list__value").text()).toMatch(expected.value);
       }
     });
+
+    test("shows a Change link only when the feature flag and action rules allow it", async () => {
+      config.set("changeTestResultEnabled", true);
+      getClaim.mockReturnValue({ ...claims[0], status: "IN_CHECK" });
+      getClaims.mockReturnValue({ claims });
+      getApplication.mockReturnValue(application);
+
+      const options = {
+        method: "GET",
+        url: `${url}/AHWR-0000-4444`,
+        auth,
+      };
+
+      const getTestResultActionsCount = async (actionAllowed) => {
+        getClaimViewStates.mockReturnValueOnce({ updateTestResultAction: actionAllowed });
+        const response = await server.inject(options);
+        const $ = cheerio.load(response.payload);
+        const testResultRow = $(".govuk-summary-list__row").filter(
+          (_, row) => $(row).find(".govuk-summary-list__key").text().trim() === "Test result",
+        );
+        expect(response.statusCode).toBe(StatusCodes.OK);
+        return testResultRow.find(".govuk-summary-list__actions a").length;
+      };
+
+      expect(await getTestResultActionsCount(true)).toBe(1);
+      expect(await getTestResultActionsCount(false)).toBe(0);
+      config.set("changeTestResultEnabled", false);
+      expect(await getTestResultActionsCount(true)).toBe(0);
+    });
+
     test("returns 200 with endemics claim and sheep species", async () => {
       const options = {
         method: "GET",

@@ -1,6 +1,7 @@
 import { STATUS } from "ffc-ahwr-common-library";
 import { mapAuth } from "../../auth/map-auth.js";
 import { canWithdrawClaim } from "./can-withdraw-claim.js";
+import { canRequestTestResultChange } from "./can-request-test-result-change.js";
 
 const getAdminAndRecommenderActions = ({
   isAdminOrRecommender,
@@ -151,6 +152,7 @@ export const DEFAULT_FORM_FLAGS = {
   updateDateOfVisit: false,
   updateVetRCVSNumber: false,
   updateEligiblePiiRedaction: false,
+  updateTestResult: false,
 };
 
 /**
@@ -170,6 +172,7 @@ export const DEFAULT_FORM_FLAGS = {
  *   open; see {@link DEFAULT_FORM_FLAGS}.
  * @param {boolean} [params.isFlagged=false] - whether the application is flagged; blocks withdrawal.
  * @param {boolean} [params.isWithdrawalRequested=false] - a withdrawal request is already pending; blocks a second one.
+ * @param {boolean} [params.isTestResultChangeRequested=false] - whether a test result change has been requested.
  * @returns {Object<string, boolean>} the view-state flags (e.g. `moveToInCheckAction`,
  *   `authoriseForm`, `withdrawAction`, `updateVetsNameForm`) consumed by the templates.
  */
@@ -180,6 +183,7 @@ export const getClaimViewStates = ({
   formFlags = request.query,
   isFlagged = false,
   isWithdrawalRequested = false,
+  isTestResultChangeRequested = false,
 }) => {
   const {
     moveToInCheck,
@@ -191,6 +195,7 @@ export const getClaimViewStates = ({
     updateVetsName,
     updateDateOfVisit,
     updateVetRCVSNumber,
+    updateTestResult,
   } = formFlags;
   const { name } = request.auth.credentials.account;
 
@@ -216,6 +221,7 @@ export const getClaimViewStates = ({
     updateVetsName,
     updateVetRCVSNumber,
     updateDateOfVisit,
+    updateTestResult,
   });
 
   const withdrawAction = canWithdrawClaim({
@@ -229,10 +235,22 @@ export const getClaimViewStates = ({
     isWithdrawalRequested,
   });
 
+  const updateTestResultAction = canRequestTestResultChange({
+    isSuperAdmin,
+    isAdministrator,
+    isRecommender,
+    isProcessor,
+    isUser,
+    status: claimStatus,
+    isFlagged,
+    isTestResultChangeRequested,
+  });
+
   return {
     ...adminActions,
     ...superAdminActions,
     withdrawAction,
+    updateTestResultAction,
   };
 };
 

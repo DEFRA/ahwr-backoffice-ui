@@ -3,7 +3,7 @@ import { regexChecker } from "../../app/routes/utils/regex-checker.js";
 const refRegEx =
   /^(IAHW|AHWR|REPI|RESH|REBC|REDC|FUPI|FUSH|FUBC|FUDC|POUL|PORE)-[A-Z0-9]{4}-[A-Z0-9]{4}$/i;
 const dateRegEx = /^(0[1-9]|[12]\d|3[01])[- /.](0[1-9]|1[012])[- /.](19|20)\d\d$/; // DD/MM/YYYY
-const validStatus = [
+const validStatus = new Set([
   "agreed",
   "applied",
   "withdrawn",
@@ -24,7 +24,7 @@ const validStatus = [
   "ready",
   "hold",
   "on hold",
-];
+]);
 const sbiRegEx = /^\d{9}$/i;
 
 const validSpecies = (searchText) => {
@@ -58,7 +58,7 @@ export const searchValidation = (searchText) => {
     case regexChecker(refRegEx, searchText):
       searchType = "ref";
       break;
-    case validStatus.indexOf(searchText.toLowerCase()) !== -1:
+    case validStatus.has(searchText.toLowerCase()):
       searchType = "status";
       break;
     case sbiRegEx.test(searchText):

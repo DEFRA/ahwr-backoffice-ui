@@ -13,7 +13,7 @@ import { getAgreementTypeOptions, getFlagOptions } from "../utils/get-agreement-
 const serviceUri = config.get("serviceUri");
 
 // date and status are retired from agreements basic search; recognise them and return no results
-const RETIRED_SEARCH_TYPES = ["date", "status"];
+const RETIRED_SEARCH_TYPES = new Set(["date", "status"]);
 
 const emptyModel = ({
   searchText,
@@ -162,7 +162,7 @@ export async function createModel(request, page) {
     endOfDay: true,
   });
 
-  if (RETIRED_SEARCH_TYPES.includes(searchType)) {
+  if (RETIRED_SEARCH_TYPES.has(searchType)) {
     return emptyModel({
       searchText,
       agreementTypeOptions,

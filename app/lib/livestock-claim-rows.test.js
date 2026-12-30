@@ -1,4 +1,4 @@
-import { getPigTestResultRows } from "./livestock-claim-rows.js";
+import { getPigTestResultRows, prepareLivestockClaimDisplayRows } from "./livestock-claim-rows.js";
 
 const claims = [
   {
@@ -301,5 +301,61 @@ describe("getPigTestResultRows", () => {
         value: { html: "Modified Live virus (MLV) only" },
       },
     ]);
+  });
+});
+
+describe("test result change links", () => {
+  const urlParameters = { claimReference: "REPI-1111-6666", page: 2, returnPage: "claims" };
+  const expectedAction = {
+    items: [
+      {
+        href: "/view-claim/REPI-1111-6666?updateTestResult=true&page=2&returnPage=claims#update-test-result",
+        text: "Change",
+        visuallyHiddenText: "test results",
+      },
+    ],
+  };
+  const getRows = (claim, claimStatus = "IN_CHECK", allowed = true, enabled = true) =>
+    prepareLivestockClaimDisplayRows(
+      claim.data,
+      {
+        type: claim.type,
+        claimStatus,
+        createdAt: claim.createdAt,
+        organisation: { name: "Test farm" },
+      },
+      urlParameters,
+      { updateTestResultAction: allowed },
+      false,
+      enabled,
+    ).filter(Boolean);
+
+  test.each([
+    ["pig review", claims[0], "Test result"],
+    ["pig follow-up", pigFollowUpClaimElisa, "Test result"],
+    ["cattle follow-up", claims[3], "Follow-up test result"],
+  ])("adds the action to the %s test result", (_description, claim, key) => {
+    const row = getRows(claim).find((item) => item.key.text === key);
+    expect(row.actions).toEqual(expectedAction);
+  });
+
+  test("adds one action to the first sheep disease result", () => {
+    const rows = getRows(claims[1]);
+    const first = rows.find((item) => item.key.text === "Disease or condition test result");
+    const next = rows[rows.indexOf(first) + 1];
+
+    expect(first.actions).toEqual(expectedAction);
+    expect(next.actions).toBeNull();
+  });
+
+  test.each([
+    ["claim not in check", "PAID", true, true],
+    ["action not allowed", "IN_CHECK", false, true],
+    ["feature disabled", "IN_CHECK", true, false],
+  ])("hides the action when %s", (_description, claimStatus, allowed, enabled) => {
+    const row = getRows(claims[0], claimStatus, allowed, enabled).find(
+      (item) => item.key.text === "Test result",
+    );
+    expect(row.actions).toBeNull();
   });
 });

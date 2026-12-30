@@ -233,6 +233,11 @@ const config = convict({
     format: Boolean,
     default: process.env.WITHDRAWAL_REQUEST_ENABLED === "true",
   },
+  changeTestResultEnabled: {
+    doc: "AHWR-2300: submitting a test result change creates a pending request that case officers and administrators can raise, and hides the button once one is pending. When false, only super admins can change test results, as before AHWR-2300. Enable after TEST_RESULT_CHANGE_ENABLED is on in the application backend; disable before turning it off there.",
+    format: Boolean,
+    default: process.env.TEST_RESULT_CHANGE_ENABLED === "true",
+  },
   perfTestEnabled: {
     doc: "Enable performance-test auth bypass",
     format: Boolean,
